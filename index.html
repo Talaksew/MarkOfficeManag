@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Office Management</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#f4f5f7; --card:#ffffff; --text:#1c1c1e; --muted:#8e8e93;
+    --line:#e5e5ea; --accent:#2481cc; --danger:#e02b27; --ok:#34c759;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding:12px 12px 36px;
+  }
+  .card{
+    background:var(--card); border-radius:14px; padding:14px; margin-bottom:12px;
+    box-shadow:0 1px 2px rgba(0,0,0,.05);
+  }
+  h1{font-size:18px;margin:0 0 2px}
+  h2{font-size:16px;margin:0 0 10px}
+  .muted{color:var(--muted);font-size:13px}
+  label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+  input,select,textarea{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+    background:var(--card);color:var(--text);font:inherit;
+  }
+  textarea{min-height:70px;resize:vertical}
+  button{
+    border:1px solid var(--line);background:var(--card);color:var(--text);
+    padding:10px 14px;border-radius:10px;font:inherit;cursor:pointer;
+  }
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  button.small{padding:6px 9px;font-size:12px;border-radius:8px}
+  button.danger{color:var(--danger)}
+  button.ok{color:var(--ok)}
+  .nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:10px 0}
+  .nav button{white-space:nowrap;border-radius:20px;padding:8px 12px;font-size:13px}
+  .nav button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .row-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .pill{background:rgba(128,128,128,.14);border-radius:20px;padding:4px 10px;font-size:12px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;white-space:nowrap}
+  .scroll{overflow-x:auto}
+  .status{font-size:11px;padding:2px 7px;border-radius:10px;background:rgba(128,128,128,.14)}
+  .status.Approved{color:var(--ok)}
+  .status.Rejected,.status.Void{color:var(--danger)}
+  .banner{background:rgba(36,129,204,.12);border-radius:10px;padding:12px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div id="app"><div class="card muted">Loading…</div></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var root = document.documentElement;
+  var $ = function (s) { return document.querySelector(s); };
+  var initData = (window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) ? Telegram.WebApp.initData : '';
+
+  var TITLES = {
+    Tasks: 'Task / Work Register',
+    Approvals: 'Approval Register',
+    PaperLog: 'Paper & Plotting Log'
+  };
+  var DATA_TABS = ['Tasks', 'Approvals', 'PaperLog'];
+
+  var FORMS = {
+    Tasks: [
+      { k: 'Name', label: 'Name', type: 'text', required: true },
+      { k: 'Project', label: 'Project', type: 'text', list: 'projects', required: true },
+      { k: 'Project Owner', label: 'Project Owner', type: 'text', list: 'owners' },
+      { k: 'Date', label: 'Date', type: 'date' },
+      { k: 'Sanitary', label: 'Sanitary', type: 'text' },
+      { k: 'Electrical', label: 'Electrical', type: 'text' },
+      { k: 'Structural', label: 'Structural', type: 'text' },
+      { k: 'Archtict', label: 'Archtict', type: 'text' },
+      { k: 'BOQ', label: 'BOQ', type: 'text' },
+      { k: 'BOfficer', label: 'BOfficer', type: 'text' },
+      { k: 'Paper', label: 'Paper', type: 'text' },
+      { k: 'Advance', label: 'Advance', type: 'number' },
+      { k: 'Final Payment', label: 'Final Payment', type: 'number' }
+    ],
+    Approvals: [
+      { k: 'Name', label: 'Name', type: 'text', required: true },
+      { k: 'Project', label: 'Project', type: 'text', list: 'projects', required: true },
+      { k: 'Project Owner', label: 'Project Owner', type: 'text', list: 'owners' },
+      { k: 'Date', label: 'Date', type: 'date' },
+      { k: 'Paper', label: 'Paper', type: 'text' },
+      { k: 'Titer', label: 'Titer (approval task)', type: 'text' },
+      { k: 'Payment', label: 'Payment', type: 'number' },
+      { k: 'Remark', label: 'Remark', type: 'textarea' }
+    ],
+    PaperLog: [
+      { k: 'Name', label: 'Name', type: 'text', required: true },
+      { k: 'Project', label: 'Project', type: 'text', list: 'projects', required: true },
+      { k: 'A1', label: 'A1', type: 'number' },
+      { k: 'A2', label: 'A2', type: 'number' },
+      { k: 'A3', label: 'A3', type: 'number' },
+      { k: 'Price', label: 'Price', type: 'number' },
+      { k: 'Date', label: 'Date', type: 'date' },
+      { k: 'Remark', label: 'Remark', type: 'textarea' }
+    ]
+  };
+
+  var state = {
+    hello: null,
+    config: null,
+    view: 'newTasks',
+    editId: null,
+    editValues: null,
+    recordTab: 'Tasks',
+    recordProject: '',
+    recordStatus: ''
+  };
+
+  /* ---------- Telegram chrome ---------- */
+  if (window.Telegram && Telegram.WebApp) {
+    var tp = Telegram.WebApp.themeParams || {};
+    var themeMap = {
+      bg_color: '--bg', bg_color2: '--card', text_color: '--text',
+      hint_color: '--muted', button_color: '--accent', link_color: '--accent'
+    };
+    Object.keys(themeMap).forEach(function (k) {
+      if (tp[k]) root.style.setProperty(themeMap[k], tp[k]);
+    });
+    Telegram.WebApp.ready();
+    Telegram.WebApp.expand();
+  }
+
+  /* ---------- utilities ---------- */
+  function call(name) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return new Promise(function (resolve, reject) {
+      google.script.run
+        .withSuccessHandler(resolve)
+        .withFailureHandler(function (e) {
+          reject(new Error((e && e.message) || 'Request failed'));
+        })[name].apply(google.script.run, args);
+    });
+  }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function today() { return new Date().toISOString().slice(0, 10); }
+  function fmtInput(v, type) {
+    if (type === 'date' && v) {
+      var d = new Date(v);
+      if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+    }
+    return v == null ? '' : v;
+  }
+  function toast(msg) {
+    try {
+      if (window.Telegram && Telegram.WebApp && Telegram.WebApp.showToast) Telegram.WebApp.showToast(msg);
+      else alert(msg);
+    } catch (e) { alert(msg); }
+  }
+  function haptic(type) {
+    try {
+      if (window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback) {
+        Telegram.WebApp.HapticFeedback.notificationOccurred(type);
+      }
+    } catch (e) {}
+  }
+  function setContent(html) { $('#content').innerHTML = html; }
+  function datalistsHtml() {
+    var projects = (state.config && state.config.projects) || [];
+    var owners = (state.config && state.config.owners) || [];
+    return '<datalist id="projects">' + projects.map(function (p) {
+      return '<option value="' + esc(p) + '"></option>';
+    }).join('') + '</datalist><datalist id="owners">' + owners.map(function (p) {
+      return '<option value="' + esc(p) + '"></option>';
+    }).join('') + '</datalist>';
+  }
+
+  /* ---------- boot ---------- */
+  function boot() {
+    call('apiHello', initData).then(function (hello) {
+      state.hello = hello;
+      if (hello.status === 'ok') {
+        return call('apiConfig', initData).then(function (config) {
+          state.config = config;
+          render();
+        });
+      }
+      render();
+    }).catch(function (e) {
+      $('#app').innerHTML = '<div class="card"><h2>Cannot open</h2><div class="muted">' + esc(e.message) + '</div></div>';
+    });
+  }
+
+  function render() {
+    var h = state.hello;
+    if (!h) return;
+    if (h.status === 'register') return renderRegister(h.profile || {});
+    if (h.status === 'pending') return renderPending();
+    return renderShell();
+  }
+
+  function renderRegister(profile) {
+    var suggested = [profile.first_name, profile.last_name].filter(Boolean).join(' ');
+    $('#app').innerHTML =
+      '<div class="card"><h1>Register</h1><div class="muted">Your Telegram account will be your login. An admin must approve it.</div>' +
+      '<form id="regForm">' +
+        '<label for="rName">Name *</label><input id="rName" value="' + esc(suggested) + '">' +
+        '<label for="rRole">Role *</label><select id="rRole">' +
+          ['Officer', 'Project Owner', 'Accountant', 'Admin'].map(function (r) { return '<option>' + r + '</option>'; }).join('') +
+        '</select>' +
+        '<label for="rPhone">Phone</label><input id="rPhone" type="tel">' +
+        '<div class="row-actions"><button class="primary" type="submit">Request access</button></div>' +
+      '</form></div>';
+    $('#regForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      call('apiRegister', initData, {
+        name: $('#rName').value,
+        role: $('#rRole').value,
+        phone: $('#rPhone').value
+      }).then(function () {
+        state.hello = { status: 'pending' };
+        render();
+      }).catch(function (err) { toast(err.message); });
+    });
+  }
+
+  function renderPending() {
+    $('#app').innerHTML =
+      '<div class="card"><h1>Access pending</h1>' +
+      '<div class="muted">Your registration is waiting for admin approval. Ask the admin to open Admin → Approve user.</div>' +
+      '<div class="row-actions"><button id="retry">Check again</button></div></div>';
+    $('#retry').addEventListener('click', boot);
+  }
+
+  /* ---------- main shell ---------- */
+  function renderShell() {
+    if (!$('#shell')) {
+      var nav = [
+        ['newTasks', 'New Task'], ['newApprovals', 'Approval'], ['newPaperLog', 'Paper Log'],
+        ['records', 'Records'], ['payments', 'Payments']
+      ].filter(function (n) {
+        if (n[0].indexOf('new') === 0) return state.config.canWrite;
+        return true;
+      });
+      if (state.config.canAdmin) nav.push(['admin', 'Admin']);
+
+      $('#app').innerHTML =
+        '<div id="shell">' +
+          '<div class="card topbar"><div><h1>Office Management</h1>' +
+          '<span class="pill" id="userBadge"></span></div>' +
+          '<button class="small" id="closeBtn">Close</button></div>' +
+          '<div class="nav">' + nav.map(function (n) {
+            return '<button data-view="' + n[0] + '">' + n[1] + '</button>';
+          }).join('') + '</div>' +
+          '<div id="content"></div>' +
+        '</div>';
+      document.querySelectorAll('.nav button').forEach(function (b) {
+        b.addEventListener('click', function () { setView(b.dataset.view); });
+      });
+      $('#closeBtn').addEventListener('click', function () {
+        if (window.Telegram && Telegram.WebApp) Telegram.WebApp.close();
+      });
+    }
+    $('#userBadge').textContent = state.config.me.Name + ' · ' + state.config.me.Role;
+    if (!state.view) state.view = 'newTasks';
+    renderView();
+  }
+
+  function setView(v, edit) {
+    state.view = v;
+    if (edit === undefined) { state.editId = null; state.editValues = null; }
+    else { state.editId = edit.recordId; state.editValues = edit.values; }
+    renderView();
+  }
+
+  function renderView() {
+    document.querySelectorAll('.nav button').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.view === state.view);
+    });
+    var v = state.view;
+    if (v === 'newTasks' || v === 'newApprovals' || v === 'newPaperLog') return renderForm(v.slice(3));
+    if (v === 'records') return renderRecords();
+    if (v === 'payments') return renderPayments();
+    if (v === 'admin') return renderAdmin();
+  }
+
+  /* ---------- entry forms ---------- */
+  function fieldHtml(f, value) {
+    var id = 'f_' + f.k.replace(/[^A-Za-z0-9]/g, '_');
+    var v = fmtInput(value, f.type);
+    var input;
+    if (f.type === 'textarea') {
+      input = '<textarea id="' + id + '" rows="3">' + esc(v) + '</textarea>';
+    } else {
+      var list = f.list ? ' list="' + f.list + '"' : '';
+      input = '<input id="' + id + '" type="' + f.type + '"' + list + ' value="' + esc(v) + '">';
+    }
+    return '<label for="' + id + '">' + esc(f.label) + (f.required ? ' *' : '') + '</label>' + input;
+  }
+
+  function renderForm(tab) {
+    var editing = !!state.editId;
+    var vals = state.editValues || {};
+    var defaultName = (state.config && state.config.me && state.config.me.Name) || '';
+    var html =
+      '<div class="card"><h2>' + (editing ? 'Edit ' : 'New ') + esc(TITLES[tab]) + '</h2>' +
+      '<div class="muted">Fields marked * are mandatory. Name and Project are stored as separate values.</div>' +
+      '<form id="entryForm">' +
+        FORMS[tab].map(function (f) {
+          var val = vals[f.k] !== undefined ? vals[f.k] : (f.k === 'Name' ? defaultName : (f.k === 'Date' ? today() : ''));
+          return fieldHtml(f, val);
+        }).join('') +
+        datalistsHtml() +
+        '<div class="row-actions"><button type="submit" class="primary">Save</button>' +
+        '<button type="button" id="cancelEdit">Cancel</button></div>' +
+      '</form></div>';
+    setContent(html);
+    $('#entryForm').addEventListener('submit', function (e) { e.preventDefault(); submitForm(tab); });
+    $('#cancelEdit').addEventListener('click', function () { setView(state.view); });
+  }
+
+  function collect(tab) {
+    var vals = {};
+    FORMS[tab].forEach(function (f) {
+      var el = document.getElementById('f_' + f.k.replace(/[^A-Za-z0-9]/g, '_'));
+      vals[f.k] = el ? String(el.value || '').trim() : '';
+    });
+    return vals;
+  }
+
+  function submitForm(tab) {
+    var vals = collect(tab);
+    if (!vals.Name) return toast('Name is mandatory.');
+    if (!vals.Project) return toast('Project is mandatory.');
+    var action = state.editId ? 'apiUpdate' : 'apiSave';
+    var args = state.editId ? [initData, tab, state.editId, vals] : [initData, tab, vals];
+    call.apply(null, [action].concat(args)).then(function () {
+      haptic('success'); toast('Saved.');
+      setView('records');
+    }).catch(function (e) { haptic('error'); toast(e.message); });
+  }
+
+  /* ---------- records ---------- */
+  function columnsFor(tab) {
+    var base = [['RecordID', 'ID'], ['Name', 'Name'], ['Project', 'Project'], ['Date', 'Date'], ['Status', 'Status']];
+    if (tab === 'Tasks') return base.concat([
+      ['Advance', 'Advance'], ['Final Payment', 'Final'], ['Sanitary', 'San.'],
+      ['Electrical', 'Elec.'], ['Structural', 'Str.'], ['Archtict', 'Arch.'], ['BOQ', 'BOQ']
+    ]);
+    if (tab === 'Approvals') return base.concat([['Titer', 'Titer'], ['Payment', 'Payment'], ['Paper', 'Paper']]);
+    return base.concat([['A1', 'A1'], ['A2', 'A2'], ['A3', 'A3'], ['Price', 'Price']]);
+  }
+
+  function renderRecords() {
+    setContent('<div class="card muted">Loading…</div>');
+    var tab = state.recordTab || 'Tasks';
+    call('apiList', initData, tab, { project: state.recordProject || '', status: state.recordStatus || '' })
+      .then(function (rows) {
+        var cols = columnsFor(tab);
+        var canApprove = state.config.canApprove;
+        var canWrite = state.config.canWrite;
+        var head = '<tr>' + cols.map(function (c) { return '<th>' + esc(c[1]) + '</th>'; }).join('') +
+          (canWrite || canApprove ? '<th>Actions</th>' : '') + '</tr>';
+        var body = rows.map(function (r) {
+          var cells = cols.map(function (c) {
+            var val = r[c[0]];
+            if (c[0] === 'Status') return '<td><span class="status ' + esc(val) + '">' + esc(val) + '</span></td>';
+            if (c[0] === 'RecordID') return '<td><button class="small" data-act="edit" data-id="' + esc(r.RecordID) + '" data-tab="' + tab + '">' + esc(val) + '</button></td>';
+            return '<td>' + esc(val) + '</td>';
+          }).join('');
+          var acts = [];
+          if (canWrite) acts.push('<button class="small" data-act="edit" data-id="' + esc(r.RecordID) + '" data-tab="' + tab + '">Edit</button>');
+          if (canApprove && r.Status === 'Submitted') {
+            acts.push('<button class="small ok" data-act="approve" data-id="' + esc(r.RecordID) + '" data-tab="' + tab + '">Approve</button>');
+            acts.push('<button class="small danger" data-act="reject" data-id="' + esc(r.RecordID) + '" data-tab="' + tab + '">Reject</button>');
+          }
+          if (canApprove && r.Status !== 'Void') {
+            acts.push('<button class="small danger" data-act="void" data-id="' + esc(r.RecordID) + '" data-tab="' + tab + '">Void</button>');
+          }
+          return '<tr>' + cells + (acts.length ? '<td><div class="row-actions">' + acts.join('') + '</div></td>' : '') + '</tr>';
+        }).join('');
+
+        var html =
+          '<div class="card"><h2>Records</h2>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+            '<select id="recTab">' + DATA_TABS.map(function (t) {
+              return '<option value="' + t + '"' + (t === tab ? ' selected' : '') + '>' + esc(TITLES[t]) + '</option>';
+            }).join('') + '</select>' +
+            '<input id="recProject" list="projects" placeholder="Filter project" value="' + esc(state.recordProject || '') + '">' +
+            '<select id="recStatus"><option value="">Any status</option>' +
+              ['Submitted', 'Approved', 'Rejected', 'Void'].map(function (s) {
+                return '<option' + (s === state.recordStatus ? ' selected' : '') + '>' + s + '</option>';
+              }).join('') + '</select>' +
+          '</div>' + datalistsHtml() +
+          (rows.length ? '<div class="scroll"><table>' + head + body + '</table></div>' : '<div class="muted" style="margin-top:10px">No records found.</div>') +
+          '</div>';
+        setContent(html);
+        $('#recTab').addEventListener('change', function (e) { state.recordTab = e.target.value; renderRecords(); });
+        $('#recProject').addEventListener('change', function (e) { state.recordProject = e.target.value; renderRecords(); });
+        $('#recStatus').addEventListener('change', function (e) { state.recordStatus = e.target.value; renderRecords(); });
+        document.querySelectorAll('button[data-act]').forEach(function (b) {
+          b.addEventListener('click', function () { handleRecordAction(b.dataset.act, b.dataset.id, b.dataset.tab); });
+        });
+      }).catch(function (e) {
+        setContent('<div class="card">' + esc(e.message) + '</div>');
+      });
+  }
+
+  function handleRecordAction(act, id, tab) {
+    if (act === 'edit') {
+      call('apiList', initData, tab, {}).then(function (rows) {
+        var row = rows.filter(function (r) { return String(r.RecordID) === String(id); })[0];
+        if (row) setView('new' + tab, { recordId: id, values: row });
+      }).catch(function (e) { toast(e.message); });
+      return;
+    }
+    var note = '';
+    if (act === 'reject') note = window.prompt('Reason (optional)') || '';
+    var p;
+    if (act === 'approve') p = call('apiApprove', initData, tab, id, 'Approve', '');
+    else if (act === 'reject') p = call('apiApprove', initData, tab, id, 'Reject', note);
+    else p = call('apiVoid', initData, tab, id);
+    p.then(function () { haptic('success'); toast('Done.'); renderRecords(); })
+     .catch(function (e) { haptic('error'); toast(e.message); });
+  }
+
+  /* ---------- payments summary ---------- */
+  function num(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+
+  function renderPayments() {
+    setContent('<div class="card muted">Loading…</div>');
+    Promise.all([
+      call('apiList', initData, 'Tasks', {}),
+      call('apiList', initData, 'Approvals', {})
+    ]).then(function (res) {
+      var rows = [];
+      res[0].forEach(function (r) {
+        rows.push({ source: 'Tasks', id: r.RecordID, name: r.Name, project: r.Project, date: r.Date, type: 'Advance', amount: num(r.Advance), status: r.Status });
+        rows.push({ source: 'Tasks', id: r.RecordID, name: r.Name, project: r.Project, date: r.Date, type: 'Final Payment', amount: num(r['Final Payment']), status: r.Status });
+      });
+      res[1].forEach(function (r) {
+        rows.push({ source: 'Approvals', id: r.RecordID, name: r.Name, project: r.Project, date: r.Date, type: 'Payment (Titer)', amount: num(r.Payment), status: r.Status });
+      });
+      rows = rows.filter(function (r) { return r.amount !== 0; });
+
+      var total = rows.reduce(function (s, r) { return s + r.amount; }, 0);
+      var byProject = {};
+      rows.forEach(function (r) { byProject[r.project] = (byProject[r.project] || 0) + r.amount; });
+
+      var table = rows.length ? '<div class="scroll"><table><tr><th>ID</th><th>Date</th><th>Name</th><th>Project</th><th>Type</th><th>Amount</th><th>Status</th></tr>' +
+        rows.map(function (r) {
+          return '<tr><td>' + esc(r.id) + '</td><td>' + esc(r.date) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.project) +
+            '</td><td>' + esc(r.type) + '</td><td>' + r.amount.toFixed(2) + '</td><td><span class="status ' + esc(r.status) + '">' + esc(r.status) + '</span></td></tr>';
+        }).join('') + '</table></div>' : '<div class="muted">No payment entries.</div>';
+
+      var proj = Object.keys(byProject).map(function (k) {
+        return '<tr><td>' + esc(k) + '</td><td>' + byProject[k].toFixed(2) + '</td></tr>';
+      }).join('');
+
+      setContent(
+        '<div class="card"><h2>Payment summary</h2><div class="banner">Total recorded: <strong>' + total.toFixed(2) + '</strong></div>' +
+        (proj ? '<div class="scroll"><table><tr><th>Project</th><th>Total</th></tr>' + proj + '</table></div>' : '') +
+        '</div><div class="card"><h2>Entries</h2>' + table + '</div>'
+      );
+    }).catch(function (e) { setContent('<div class="card">' + esc(e.message) + '</div>'); });
+  }
+
+  /* ---------- admin ---------- */
+  function renderAdmin() {
+    setContent('<div class="card muted">Loading…</div>');
+    call('apiUsers', initData).then(function (users) {
+      var body = users.map(function (u) {
+        var acts = u.Active === 'Pending' ?
+          '<button class="small ok" data-uid="' + esc(u.TelegramID) + '" data-dec="Approve">Approve</button>' +
+          '<button class="small danger" data-uid="' + esc(u.TelegramID) + '" data-dec="Reject">Reject</button>' : esc(u.Active);
+        return '<tr><td>' + esc(u.Name) + '</td><td>' + esc(u.Role) + '</td><td>' + esc(u.Phone) + '</td><td>' + acts + '</td></tr>';
+      }).join('');
+      setContent('<div class="card"><h2>Users</h2><div class="scroll"><table><tr><th>Name</th><th>Role</th><th>Phone</th><th>Status</th></tr>' + body + '</table></div></div>');
+      document.querySelectorAll('button[data-uid]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          call('apiApproveUser', initData, b.dataset.uid, b.dataset.dec)
+            .then(function () { haptic('success'); toast('Done.'); renderAdmin(); })
+            .catch(function (e) { toast(e.message); });
+        });
+      });
+    }).catch(function (e) { setContent('<div class="card">' + esc(e.message) + '</div>'); });
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
