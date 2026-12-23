@@ -1,709 +1,945 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Office Management</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root {
-      --bg: #f4f5f7;
-      --card: #ffffff;
-      --text: #1c1c1e;
-      --muted: #8e8e93;
-      --line: #e5e5ea;
-      --accent: #2481cc;
-      --danger: #e02b27;
-      --ok: #34c759;
-    }
-
-    * {
-      box-sizing: border-box
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      padding: 12px 12px 36px;
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
-    }
-
-    h1 {
-      font-size: 18px;
-      margin: 0 0 2px
-    }
-
-    h2 {
-      font-size: 16px;
-      margin: 0 0 10px
-    }
-
-    .muted {
-      color: var(--muted);
-      font-size: 13px
-    }
-
-    label {
-      display: block;
-      font-size: 13px;
-      color: var(--muted);
-      margin: 10px 0 4px
-    }
-
-    input,
-    select,
-    textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: var(--card);
-      color: var(--text);
-      font: inherit;
-    }
-
-    textarea {
-      min-height: 70px;
-      resize: vertical
-    }
-
-    button {
-      border: 1px solid var(--line);
-      background: var(--card);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font: inherit;
-      cursor: pointer;
-    }
-
-    button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-      font-weight: 600
-    }
-
-    button.small {
-      padding: 6px 9px;
-      font-size: 12px;
-      border-radius: 8px
-    }
-
-    button.danger {
-      color: var(--danger)
-    }
-
-    button.ok {
-      color: var(--ok)
-    }
-
-    .nav {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin: 10px 0
-    }
-
-    .nav button {
-      white-space: nowrap;
-      border-radius: 20px;
-      padding: 8px 12px;
-      font-size: 13px
-    }
-
-    .nav button.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff
-    }
-
-    .row-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 12px
-    }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px
-    }
-
-    .pill {
-      background: rgba(128, 128, 128, .14);
-      border-radius: 20px;
-      padding: 4px 10px;
-      font-size: 12px;
-      color: var(--muted)
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px
-    }
-
-    th,
-    td {
-      text-align: left;
-      padding: 8px 6px;
-      border-bottom: 1px solid var(--line);
-      vertical-align: top
-    }
-
-    th {
-      color: var(--muted);
-      font-weight: 600;
-      white-space: nowrap
-    }
-
-    .scroll {
-      overflow-x: auto
-    }
-
-    .status {
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 10px;
-      background: rgba(128, 128, 128, .14)
-    }
-
-    .status.Approved {
-      color: var(--ok)
-    }
-
-    .status.Rejected,
-    .status.Void {
-      color: var(--danger)
-    }
-
-    .banner {
-      background: rgba(36, 129, 204, .12);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px
-    }
-
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 20px;
-      transform: translateX(-50%);
-      background: rgba(28, 28, 30, .92);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      z-index: 999;
-      max-width: 90%;
-      text-align: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Office Management</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#f2f4f8; --card:#ffffff; --text:#181a1f; --muted:#6b7280;
+    --line:#e5e7eb; --accent:#2481cc; --accent-soft:rgba(36,129,204,.10);
+    --danger:#dc2626; --danger-soft:rgba(220,38,38,.10);
+    --ok:#16a34a; --ok-soft:rgba(22,163,74,.12);
+    --warn:#d97706; --warn-soft:rgba(217,119,6,.12);
+    --surface:#f8fafc;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding:12px 12px 48px;
+  }
+  .container{max-width:960px;margin:0 auto}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.04);
+  }
+  h1{font-size:17px;font-weight:700;margin:0 0 2px;letter-spacing:-.01em}
+  h2{font-size:15px;font-weight:700;margin:0 0 8px}
+  h3{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+  .muted{color:var(--muted);font-size:12.5px}
+  label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:8px 0 4px}
+  input,select,textarea{
+    width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;
+    background:var(--card);color:var(--text);font:inherit;transition:border-color .15s;
+  }
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+  input[readonly]{background:var(--surface);font-weight:600;color:var(--text)}
+  textarea{min-height:68px;resize:vertical}
+  button{
+    border:1px solid var(--line);background:var(--card);color:var(--text);
+    padding:9px 14px;border-radius:10px;font:inherit;font-weight:500;cursor:pointer;
+  }
+  button:disabled{opacity:.55;cursor:not-allowed}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  button.small{padding:5px 9px;font-size:12px;border-radius:8px}
+  button.danger{color:var(--danger);border-color:rgba(220,38,38,.3)}
+  button.ok{color:var(--ok);border-color:rgba(22,163,74,.35)}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .pill{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:20px;padding:3px 10px;font-size:11.5px;font-weight:600}
+  .nav{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;margin-bottom:8px}
+  .nav button{white-space:nowrap;border-radius:20px;padding:7px 13px;font-size:13px;font-weight:600}
+  .nav button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .pair-row{
+    display:grid;grid-template-columns:1.35fr 1fr;gap:8px;align-items:end;
+    padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--surface);
+  }
+  .paper-row{
+    display:grid;grid-template-columns:.9fr 1fr 1fr;gap:8px;align-items:end;
+    padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--surface);
+  }
+  .pair-title{grid-column:1 / -1;font-size:12px;font-weight:700;color:var(--text)}
+  .pair-row label,.paper-row label{margin:0 0 3px;font-size:11.5px}
+  .row-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .calc-box{
+    background:var(--accent-soft);border:1px solid rgba(36,129,204,.25);
+    border-radius:12px;padding:12px;margin-top:12px;
+  }
+  .calc-line{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:3px 0}
+  .calc-total{
+    display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700;
+    margin-top:6px;padding-top:8px;border-top:1px solid rgba(36,129,204,.25);
+  }
+  .net-pos{color:var(--ok)}
+  .net-neg{color:var(--danger)}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:10px}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .kpi .k-label{font-size:11.5px;color:var(--muted);font-weight:600}
+  .kpi .k-val{font-size:17px;font-weight:700;margin-top:2px}
+  .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+  th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.02em}
+  td.wrap{white-space:normal;min-width:140px}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .status{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--warn-soft);color:var(--warn)}
+  .status.Approved{background:var(--ok-soft);color:var(--ok)}
+  .status.Rejected,.status.Void{background:var(--danger-soft);color:var(--danger)}
+  .toast{
+    position:fixed;left:50%;bottom:20px;transform:translateX(-50%);
+    background:rgba(24,26,31,.94);color:#fff;padding:10px 16px;border-radius:10px;
+    font-size:13px;z-index:1100;max-width:90%;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.22);
+  }
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;
+    padding:16px;z-index:1000;
+  }
+  .modal{
+    background:var(--card);border-radius:14px;padding:16px;width:100%;max-width:480px;
+    max-height:85vh;overflow-y:auto;box-shadow:0 12px 32px rgba(0,0,0,.25);
+  }
+  .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:13px;margin-top:8px}
+  .detail-item{border-bottom:1px solid var(--line);padding:5px 0}
+  .detail-k{font-size:11px;color:var(--muted);font-weight:600}
+  .detail-v{font-weight:500;word-break:break-word}
+  @media (max-width:520px){
+    .grid-2,.grid-3,.pair-row,.paper-row,.detail-grid{grid-template-columns:1fr}
+  }
+</style>
 </head>
-
 <body>
-  <div id="app">
-    <div class="card muted">Loading…</div>
-  </div>
+<div class="container">
+  <div id="app"><div class="card muted">Loading…</div></div>
+</div>
 
-  <script>
-    (function () {
-      'use strict';
+<script>
+(function () {
+  'use strict';
 
-      // 1. Deploy your Google Sheet Apps Script as a Web App (Execute as: Me, Who has access: Anyone).
-      // 2. Paste the Web App URL (ending in /exec) between the quotes below:
-      var API_URL = 'https://script.google.com/macros/s/AKfycbzEXhKq5fP95LRLrpPu6tblea1hm0ghB9C_ynqmJWvWg-afK2Llrk1qqyujvFTKY2nnVg/exec';
+  // 1. Deploy your Google Sheet Apps Script as a Web App (Execute as: Me, Who has access: Anyone).
+  // 2. Paste the Web App URL (ending in /exec) between the quotes below:
+  var API_URL = 'https://script.google.com/macros/s/AKfycbxuMm5RZ5rKi6gEanJ643UKHhKojt0LhsCnpQwxZ9p4qzUSOJuDT4mwi-ZrT_C-8V_XOA/exec';
 
-      var root = document.documentElement;
-      var $ = function (s) { return document.querySelector(s); };
-      var initData = '';
+  var LS_PRICES_KEY = 'mom_unit_prices_v1';
+  var root = document.documentElement;
+  var $ = function (s) { return document.querySelector(s); };
+  var initData = '';
 
-      var TITLES = {
-        Tasks: 'Task / Work Register',
-        Approvals: 'Approval Register',
-        PaperLog: 'Paper & Plotting Log'
-      };
-      var DATA_TABS = ['Tasks', 'Approvals', 'PaperLog'];
+  var TITLES = {
+    Tasks: 'Task / Work Register',
+    Approvals: 'Approval Register',
+    PaperLog: 'Paper & Plotting Log'
+  };
+  var DATA_TABS = ['Tasks', 'Approvals', 'PaperLog'];
 
-      var FORMS = {
-        Tasks: [
-          { k: 'Name', label: 'Name', type: 'text', required: true },
-          { k: 'Project', label: 'Project', type: 'text', list: 'projects', required: true },
-          { k: 'Project Owner', label: 'Project Owner', type: 'text', list: 'owners' },
-          { k: 'Date', label: 'Date', type: 'date' },
-          { k: 'Sanitary', label: 'Sanitary', type: 'text' },
-          { k: 'Electrical', label: 'Electrical', type: 'text' },
-          { k: 'Structural', label: 'Structural', type: 'text' },
-          { k: 'Archtict', label: 'Archtict', type: 'text' },
-          { k: 'BOQ', label: 'BOQ', type: 'text' },
-          { k: 'BOfficer', label: 'BOfficer', type: 'text' },
-          { k: 'Paper', label: 'Paper', type: 'text' },
-          { k: 'Advance', label: 'Advance', type: 'number' },
-          { k: 'Final Payment', label: 'Final Payment', type: 'number' }
-        ],
-        Approvals: [
-          { k: 'Name', label: 'Name', type: 'text', required: true },
-          { k: 'Project', label: 'Project', type: 'text', list: 'projects', required: true },
-          { k: 'Project Owner', label: 'Project Owner', type: 'text', list: 'owners' },
-          { k: 'Date', label: 'Date', type: 'date' },
-          { k: 'Paper', label: 'Paper', type: 'text' },
-          { k: 'Titer', label: 'Titer (approval task)', type: 'text' },
-          { k: 'Payment', label: 'Payment', type: 'number' },
-          { k: 'Remark', label: 'Remark', type: 'textarea' }
-        ],
-        PaperLog: [
-          { k: 'Name', label: 'Name', type: 'text', required: true },
-          { k: 'Project', label: 'Project', type: 'text', list: 'projects', required: true },
-          { k: 'A1', label: 'A1', type: 'number' },
-          { k: 'A2', label: 'A2', type: 'number' },
-          { k: 'A3', label: 'A3', type: 'number' },
-          { k: 'Price', label: 'Price', type: 'number' },
-          { k: 'Date', label: 'Date', type: 'date' },
-          { k: 'Remark', label: 'Remark', type: 'textarea' }
-        ]
-      };
+  var TASK_DISCIPLINES = [
+    { nameKey: 'Sanitary Name', priceKey: 'Sanitary Price', title: 'Sanitary' },
+    { nameKey: 'Electrical Name', priceKey: 'Electrical Price', title: 'Electrical' },
+    { nameKey: 'Architect Name', priceKey: 'Architect Price', title: 'Architect' },
+    { nameKey: 'Structural Name', priceKey: 'Structural Price', title: 'Structural' },
+    { nameKey: 'BOQ Name', priceKey: 'BOQ Price', title: 'BOQ' }
+  ];
 
-      var state = {
-        hello: null,
-        config: null,
-        view: 'newTasks',
-        editId: null,
-        editValues: null,
-        recordTab: 'Tasks',
-        recordProject: '',
-        recordStatus: ''
-      };
+  var state = {
+    hello: null,
+    config: null,
+    view: 'newTasks',
+    editId: null,
+    editValues: null,
+    recordTab: 'Tasks',
+    recordProject: '',
+    recordStatus: '',
+    recordSearch: '',
+    lastRows: []
+  };
 
-      /* ---------- Telegram chrome ---------- */
-      if (window.Telegram && Telegram.WebApp) {
-        var tp = Telegram.WebApp.themeParams || {};
-        var themeMap = {
-          bg_color: '--bg', bg_color2: '--card', text_color: '--text',
-          hint_color: '--muted', button_color: '--accent', link_color: '--accent'
-        };
-        Object.keys(themeMap).forEach(function (k) {
-          if (tp[k]) root.style.setProperty(themeMap[k], tp[k]);
-        });
-        Telegram.WebApp.ready();
-        Telegram.WebApp.expand();
-        initData = Telegram.WebApp.initData || '';
+  /* ---------- Telegram chrome ---------- */
+  if (window.Telegram && Telegram.WebApp) {
+    var tp = Telegram.WebApp.themeParams || {};
+    var themeMap = {
+      bg_color: '--bg', secondary_bg_color: '--surface', text_color: '--text',
+      hint_color: '--muted', button_color: '--accent', link_color: '--accent'
+    };
+    Object.keys(themeMap).forEach(function (k) {
+      if (tp[k]) root.style.setProperty(themeMap[k], tp[k]);
+    });
+    Telegram.WebApp.ready();
+    Telegram.WebApp.expand();
+    initData = Telegram.WebApp.initData || '';
+  }
+
+  /* ---------- utilities ---------- */
+  function hasApiUrl() {
+    return API_URL && API_URL.indexOf('http') === 0 && API_URL.indexOf('PASTE_') < 0;
+  }
+
+  function call(name) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    if (hasApiUrl()) {
+      return fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: name, args: args }),
+        redirect: 'follow'
+      }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      }).then(function (data) {
+        if (data && data.error) throw new Error(data.error);
+        return data ? data.result : null;
+      });
+    }
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      return new Promise(function (resolve, reject) {
+        google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(function (e) {
+            reject(new Error((e && e.message) || 'Request failed'));
+          })[name].apply(google.script.run, args);
+      });
+    }
+    return Promise.reject(new Error('Set API_URL in index.html to your deployed Google Apps Script /exec URL.'));
+  }
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function num(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+  function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+  function fmtMoney(v) { return num(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function today() { return new Date().toISOString().slice(0, 10); }
+  function fmtDateVal(v) {
+    if (!v) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(v))) return String(v);
+    var d = new Date(v);
+    return isNaN(d.getTime()) ? String(v) : d.toISOString().slice(0, 10);
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var old = document.querySelector('.toast');
+    if (old) old.remove();
+    if (toastTimer) clearTimeout(toastTimer);
+    var el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = String(msg || '');
+    document.body.appendChild(el);
+    toastTimer = setTimeout(function () { el.remove(); }, 3000);
+  }
+
+  function haptic(type) {
+    try {
+      if (window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback) {
+        Telegram.WebApp.HapticFeedback.notificationOccurred(type);
       }
+    } catch (e) {}
+  }
 
-      /* ---------- utilities ---------- */
-      function hasApiUrl() {
-        return API_URL && API_URL.indexOf('http') === 0 && API_URL.indexOf('PASTE_') < 0;
-      }
-      function call(name) {
-        var args = Array.prototype.slice.call(arguments, 1);
-        if (hasApiUrl()) {
-          return fetch(API_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: name, args: args }),
-            redirect: 'follow'
-          }).then(function (res) {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            return res.json();
-          }).then(function (data) {
-            if (data && data.error) throw new Error(data.error);
-            return data ? data.result : null;
-          });
-        }
-        if (typeof google !== 'undefined' && google.script && google.script.run) {
-          return new Promise(function (resolve, reject) {
-            google.script.run
-              .withSuccessHandler(resolve)
-              .withFailureHandler(function (e) {
-                reject(new Error((e && e.message) || 'Request failed'));
-              })[name].apply(google.script.run, args);
-          });
-        }
-        return Promise.reject(new Error('Set API_URL in index.html to your deployed Google Apps Script /exec URL.'));
-      }
-      function esc(v) {
-        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
-          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-        });
-      }
-      function today() { return new Date().toISOString().slice(0, 10); }
-      function fmtInput(v, type) {
-        if (type === 'date' && v) {
-          var d = new Date(v);
-          if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
-        }
-        return v == null ? '' : v;
-      }
-      var toastTimer = null;
-      function toast(msg) {
-        var old = document.querySelector('.toast');
-        if (old) old.remove();
-        if (toastTimer) clearTimeout(toastTimer);
-        var el = document.createElement('div');
-        el.className = 'toast';
-        el.textContent = String(msg || '');
-        document.body.appendChild(el);
-        toastTimer = setTimeout(function () { el.remove(); }, 3000);
-      }
-      function haptic(type) {
-        try {
-          if (window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback) {
-            Telegram.WebApp.HapticFeedback.notificationOccurred(type);
-          }
-        } catch (e) { }
-      }
-      function setContent(html) { $('#content').innerHTML = html; }
-      function datalistsHtml() {
-        var projects = (state.config && state.config.projects) || [];
-        var owners = (state.config && state.config.owners) || [];
-        return '<datalist id="projects">' + projects.map(function (p) {
-          return '<option value="' + esc(p) + '"></option>';
-        }).join('') + '</datalist><datalist id="owners">' + owners.map(function (p) {
-          return '<option value="' + esc(p) + '"></option>';
-        }).join('') + '</datalist>';
-      }
+  function setContent(html) { $('#content').innerHTML = html; }
 
-      /* ---------- boot ---------- */
-      function boot() {
-        call('apiHello', initData).then(function (hello) {
-          state.hello = hello;
-          if (hello.status === 'ok') {
-            return call('apiConfig', initData).then(function (config) {
-              state.config = config;
-              render();
-            });
-          }
+  function getSavedLocalPrices() {
+    try { return JSON.parse(localStorage.getItem(LS_PRICES_KEY) || '{}'); }
+    catch (e) { return {}; }
+  }
+  function saveLocalPrices(obj) {
+    try {
+      var cur = getSavedLocalPrices();
+      ['A1', 'A2', 'A3', 'Paper'].forEach(function (k) {
+        if (num(obj[k]) > 0) cur[k] = num(obj[k]);
+      });
+      localStorage.setItem(LS_PRICES_KEY, JSON.stringify(cur));
+    } catch (e) {}
+  }
+  function defaultUnitPrice(key) {
+    var srv = (state.config && state.config.unitPrices) || {};
+    if (num(srv[key]) > 0) return num(srv[key]);
+    var loc = getSavedLocalPrices();
+    if (num(loc[key]) > 0) return num(loc[key]);
+    return '';
+  }
+
+  function datalistsHtml() {
+    var projects = (state.config && state.config.projects) || [];
+    var owners = (state.config && state.config.owners) || [];
+    var staff = (state.config && state.config.staff) || [];
+    return '<datalist id="projects">' + projects.map(function (p) {
+      return '<option value="' + esc(p) + '"></option>';
+    }).join('') + '</datalist><datalist id="owners">' + owners.map(function (p) {
+      return '<option value="' + esc(p) + '"></option>';
+    }).join('') + '</datalist><datalist id="staff">' + staff.map(function (p) {
+      return '<option value="' + esc(p) + '"></option>';
+    }).join('') + '</datalist>';
+  }
+
+  function showModal(html) {
+    closeModal();
+    var bd = document.createElement('div');
+    bd.className = 'modal-backdrop';
+    bd.id = 'modalBackdrop';
+    bd.innerHTML = '<div class="modal">' + html + '</div>';
+    bd.addEventListener('click', function (e) { if (e.target === bd) closeModal(); });
+    document.body.appendChild(bd);
+    return bd;
+  }
+  function closeModal() {
+    var bd = $('#modalBackdrop');
+    if (bd) bd.remove();
+  }
+
+  /* ---------- boot ---------- */
+  function boot() {
+    call('apiHello', initData).then(function (hello) {
+      state.hello = hello;
+      if (hello.status === 'ok') {
+        return call('apiConfig', initData).then(function (config) {
+          state.config = config;
           render();
-        }).catch(function (e) {
-          $('#app').innerHTML = '<div class="card"><h2>Cannot open</h2><div class="muted">' + esc(e.message) + '</div></div>';
         });
       }
+      render();
+    }).catch(function (e) {
+      $('#app').innerHTML = '<div class="card"><h2>Cannot open</h2><div class="muted">' + esc(e.message) + '</div></div>';
+    });
+  }
 
-      function render() {
-        var h = state.hello;
-        if (!h) return;
-        if (h.status === 'register') return renderRegister(h.profile || {});
-        if (h.status === 'pending') return renderPending();
-        return renderShell();
+  function render() {
+    var h = state.hello;
+    if (!h) return;
+    if (h.status === 'register') return renderRegister(h.profile || {});
+    if (h.status === 'pending') return renderPending();
+    return renderShell();
+  }
+
+  function renderRegister(profile) {
+    var suggested = [profile.first_name, profile.last_name].filter(Boolean).join(' ');
+    $('#app').innerHTML =
+      '<div class="card"><h1>Register</h1><div class="muted">Your Telegram account is your login. An admin must approve your access.</div>' +
+      '<form id="regForm">' +
+      '<label for="rName">Full Name *</label><input id="rName" value="' + esc(suggested) + '">' +
+      '<label for="rRole">Role *</label><select id="rRole">' +
+      ['Officer', 'Project Owner', 'Accountant', 'Admin'].map(function (r) { return '<option>' + r + '</option>'; }).join('') +
+      '</select>' +
+      '<label for="rPhone">Phone</label><input id="rPhone" type="tel">' +
+      '<div class="row-actions"><button class="primary" type="submit">Request access</button></div>' +
+      '</form></div>';
+    $('#regForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      call('apiRegister', initData, {
+        name: $('#rName').value,
+        role: $('#rRole').value,
+        phone: $('#rPhone').value
+      }).then(function () {
+        state.hello = { status: 'pending' };
+        render();
+      }).catch(function (err) { toast(err.message); });
+    });
+  }
+
+  function renderPending() {
+    $('#app').innerHTML =
+      '<div class="card"><h1>Access pending</h1>' +
+      '<div class="muted">Your registration is waiting for admin approval. Ask the admin to open Admin → Approve user.</div>' +
+      '<div class="row-actions"><button id="retry" class="primary">Check again</button></div></div>';
+    $('#retry').addEventListener('click', boot);
+  }
+
+  /* ---------- main shell ---------- */
+  function renderShell() {
+    if (!$('#shell')) {
+      var nav = [
+        ['newTasks', 'New Task'], ['newApprovals', 'Approval'], ['newPaperLog', 'Paper Log'],
+        ['records', 'Records'], ['payments', 'Payments']
+      ].filter(function (n) {
+        if (n[0].indexOf('new') === 0) return state.config.canWrite;
+        return true;
+      });
+      if (state.config.canAdmin) nav.push(['admin', 'Admin']);
+
+      $('#app').innerHTML =
+        '<div id="shell">' +
+        '<div class="card topbar"><div><h1>Office Management</h1>' +
+        '<span class="pill" id="userBadge"></span></div>' +
+        '<button class="small" id="closeBtn">Close</button></div>' +
+        '<div class="nav">' + nav.map(function (n) {
+          return '<button data-view="' + n[0] + '">' + n[1] + '</button>';
+        }).join('') + '</div>' +
+        '<div id="content"></div>' +
+        '</div>';
+      document.querySelectorAll('.nav button').forEach(function (b) {
+        b.addEventListener('click', function () { setView(b.dataset.view); });
+      });
+      $('#closeBtn').addEventListener('click', function () {
+        if (window.Telegram && Telegram.WebApp) Telegram.WebApp.close();
+      });
+    }
+    $('#userBadge').textContent = state.config.me.Name + ' · ' + state.config.me.Role;
+    if (!state.view || (!state.config.canWrite && state.view.indexOf('new') === 0)) {
+      state.view = state.config.canWrite ? 'newTasks' : 'records';
+    }
+    renderView();
+  }
+
+  function setView(v, edit) {
+    state.view = v;
+    if (edit === undefined) { state.editId = null; state.editValues = null; }
+    else { state.editId = edit.recordId; state.editValues = edit.values; }
+    renderView();
+  }
+
+  function renderView() {
+    document.querySelectorAll('.nav button').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.view === state.view);
+    });
+    var v = state.view;
+    if (v === 'newTasks' || v === 'newApprovals' || v === 'newPaperLog') return renderForm(v.slice(3));
+    if (v === 'records') return renderRecords();
+    if (v === 'payments') return renderPayments();
+    if (v === 'admin') return renderAdmin();
+  }
+
+  /* ---------- form helpers ---------- */
+  function fieldId(k) { return 'f_' + k.replace(/[^A-Za-z0-9]/g, '_'); }
+  function getVal(k) {
+    var el = document.getElementById(fieldId(k));
+    return el ? String(el.value || '').trim() : '';
+  }
+  function setVal(k, v) {
+    var el = document.getElementById(fieldId(k));
+    if (el) el.value = v;
+  }
+
+  function inputHtml(k, label, type, val, opts) {
+    opts = opts || {};
+    var id = fieldId(k);
+    var attrs = '';
+    if (opts.list) attrs += ' list="' + opts.list + '"';
+    if (opts.readonly) attrs += ' readonly tabindex="-1"';
+    if (type === 'number') attrs += ' step="any" min="0" inputmode="decimal"';
+    if (opts.placeholder) attrs += ' placeholder="' + esc(opts.placeholder) + '"';
+    var v = type === 'date' ? fmtDateVal(val) : (val == null ? '' : val);
+    var field = type === 'textarea'
+      ? '<textarea id="' + id + '" rows="3"' + attrs + '>' + esc(v) + '</textarea>'
+      : '<input id="' + id + '" type="' + type + '" value="' + esc(v) + '"' + attrs + '>';
+    return '<div><label for="' + id + '">' + esc(label) + (opts.required ? ' *' : '') + '</label>' + field + '</div>';
+  }
+
+  function paperSizeRowHtml(size, vals, editing) {
+    var qtyKey = size + ' Qty';
+    var priceKey = size + ' Unit Price';
+    var totalKey = size + ' Total';
+    var qtyVal = vals[qtyKey] !== undefined ? vals[qtyKey] : '';
+    var priceVal = vals[priceKey] !== undefined && vals[priceKey] !== ''
+      ? vals[priceKey]
+      : (editing ? '' : defaultUnitPrice(size));
+    return '<div class="paper-row">' +
+      '<div class="pair-title">' + size + ' Plotting / Paper</div>' +
+      inputHtml(qtyKey, 'Number (Qty)', 'number', qtyVal, { placeholder: '0' }) +
+      inputHtml(priceKey, 'Unit Price', 'number', priceVal, { placeholder: 'Default' }) +
+      inputHtml(totalKey, 'Calculated', 'number', vals[totalKey] || '0.00', { readonly: true }) +
+      '</div>';
+  }
+
+  function renderForm(tab) {
+    var editing = !!state.editId;
+    var vals = state.editValues || {};
+    var defaultName = (state.config && state.config.me && state.config.me.Name) || '';
+    var vName = vals.Name !== undefined ? vals.Name : defaultName;
+    var vDate = vals.Date !== undefined ? vals.Date : today();
+    var bodyHtml = '';
+
+    if (tab === 'Tasks') {
+      var paperPrice = vals['Paper Unit Price'] !== undefined && vals['Paper Unit Price'] !== ''
+        ? vals['Paper Unit Price']
+        : (editing ? '' : defaultUnitPrice('Paper'));
+      bodyHtml =
+        '<h3>General Information</h3>' +
+        '<div class="grid-2">' +
+          inputHtml('Name', 'Name', 'text', vName, { required: true }) +
+          inputHtml('Project', 'Project', 'text', vals.Project || '', { required: true, list: 'projects' }) +
+          inputHtml('Project Owner', 'Project Owner', 'text', vals['Project Owner'] || '', { list: 'owners' }) +
+          inputHtml('Date', 'Date', 'date', vDate) +
+        '</div>' +
+        inputHtml('BOfficer', 'Building Officer (BOfficer)', 'text', vals.BOfficer || '', { list: 'staff' }) +
+        '<h3>Discipline Assignments (Person &amp; Fee)</h3>' +
+        TASK_DISCIPLINES.map(function (d) {
+          return '<div class="pair-row">' +
+            '<div class="pair-title">' + esc(d.title) + '</div>' +
+            inputHtml(d.nameKey, 'Person Name', 'text', vals[d.nameKey] || '', { list: 'staff', placeholder: 'Engineer / Staff' }) +
+            inputHtml(d.priceKey, 'Price / Fee', 'number', vals[d.priceKey] || '', { placeholder: '0.00' }) +
+          '</div>';
+        }).join('') +
+        '<h3>Paper</h3>' +
+        '<div class="paper-row">' +
+          '<div class="pair-title">Paper</div>' +
+          inputHtml('Paper Qty', 'Number (Qty)', 'number', vals['Paper Qty'] || '', { placeholder: '0' }) +
+          inputHtml('Paper Unit Price', 'Unit Price', 'number', paperPrice, { placeholder: 'Default' }) +
+          inputHtml('Paper Total', 'Calculated Price', 'number', vals['Paper Total'] || '0.00', { readonly: true }) +
+        '</div>' +
+        '<h3>Payment &amp; Net Value</h3>' +
+        '<div class="grid-2">' +
+          inputHtml('Advance', 'Advance', 'number', vals.Advance || '', { placeholder: '0.00' }) +
+          inputHtml('Final Payment', 'Final Payment', 'number', vals['Final Payment'] || '', { placeholder: '0.00' }) +
+        '</div>' +
+        '<div class="calc-box" id="liveCalc">' +
+          '<div class="calc-line"><span>Total Payment (Advance + Final)</span><strong id="cGross">0.00</strong></div>' +
+          '<div class="calc-line"><span>Total Deductions (Disciplines + Paper)</span><strong id="cCost">0.00</strong></div>' +
+          '<div class="calc-total"><span>Net Value</span><span id="cNet">0.00</span></div>' +
+        '</div>';
+    } else if (tab === 'Approvals') {
+      bodyHtml =
+        '<h3>General Information</h3>' +
+        '<div class="grid-2">' +
+          inputHtml('Name', 'Name', 'text', vName, { required: true }) +
+          inputHtml('Price', 'Price', 'number', vals.Price || '', { placeholder: '0.00' }) +
+          inputHtml('Project', 'Project', 'text', vals.Project || '', { required: true, list: 'projects' }) +
+          inputHtml('Project Owner', 'Project Owner', 'text', vals['Project Owner'] || '', { list: 'owners' }) +
+        '</div>' +
+        inputHtml('Date', 'Date', 'date', vDate) +
+        '<h3>Paper (Unit prices auto-filled)</h3>' +
+        paperSizeRowHtml('A1', vals, editing) +
+        paperSizeRowHtml('A2', vals, editing) +
+        paperSizeRowHtml('A3', vals, editing) +
+        '<h3>Titer &amp; Net Settlement</h3>' +
+        '<div class="grid-2">' +
+          inputHtml('Titer', 'Titer (Approval Task)', 'text', vals.Titer || '', { placeholder: 'Task description' }) +
+          inputHtml('Titer Price', 'Titer Fee / Cost', 'number', vals['Titer Price'] || '', { placeholder: '0.00' }) +
+        '</div>' +
+        inputHtml('Payment', 'Payment (Gross)', 'number', vals.Payment || '', { placeholder: '0.00' }) +
+        inputHtml('Remark', 'Remark', 'textarea', vals.Remark || '') +
+        '<div class="calc-box" id="liveCalc">' +
+          '<div class="calc-line"><span>Gross Payment</span><strong id="cGross">0.00</strong></div>' +
+          '<div class="calc-line"><span>Paper Total (A1 + A2 + A3)</span><strong id="cPaper">0.00</strong></div>' +
+          '<div class="calc-line"><span>Total Deductions (Price + Paper + Titer)</span><strong id="cCost">0.00</strong></div>' +
+          '<div class="calc-total"><span>Net Value</span><span id="cNet">0.00</span></div>' +
+        '</div>';
+    } else {
+      bodyHtml =
+        '<h3>General Information</h3>' +
+        '<div class="grid-3">' +
+          inputHtml('Name', 'Name', 'text', vName, { required: true }) +
+          inputHtml('Project', 'Project', 'text', vals.Project || '', { required: true, list: 'projects' }) +
+          inputHtml('Date', 'Date', 'date', vDate) +
+        '</div>' +
+        '<h3>Paper Sizes (Unit prices auto-filled)</h3>' +
+        paperSizeRowHtml('A1', vals, editing) +
+        paperSizeRowHtml('A2', vals, editing) +
+        paperSizeRowHtml('A3', vals, editing) +
+        inputHtml('Remark', 'Remark', 'textarea', vals.Remark || '') +
+        '<div class="calc-box" id="liveCalc">' +
+          '<div class="calc-total"><span>Total Price</span><span id="cPaper">0.00</span></div>' +
+        '</div>';
+    }
+
+    var html =
+      '<div class="card"><h2>' + (editing ? 'Edit ' : 'New ') + esc(TITLES[tab]) + '</h2>' +
+      '<div class="muted">Fields marked * are mandatory. Totals and Net Value calculate automatically.</div>' +
+      '<form id="entryForm">' + bodyHtml + datalistsHtml() +
+        '<div class="row-actions"><button type="submit" id="saveBtn" class="primary">' + (editing ? 'Update Record' : 'Save Record') + '</button>' +
+        '<button type="button" id="cancelEdit">Cancel</button></div>' +
+      '</form></div>';
+
+    setContent(html);
+    $('#entryForm').addEventListener('input', function () { recalcForm(tab); });
+    $('#entryForm').addEventListener('submit', function (e) { e.preventDefault(); submitForm(tab); });
+    $('#cancelEdit').addEventListener('click', function () {
+      setView(editing ? 'records' : state.view);
+    });
+    recalcForm(tab);
+  }
+
+  function recalcForm(tab) {
+    if (tab === 'Tasks') {
+      var paperTotal = round2(num(getVal('Paper Qty')) * num(getVal('Paper Unit Price')));
+      setVal('Paper Total', paperTotal.toFixed(2));
+      var costs = paperTotal;
+      TASK_DISCIPLINES.forEach(function (d) { costs += num(getVal(d.priceKey)); });
+      var gross = num(getVal('Advance')) + num(getVal('Final Payment'));
+      var net = round2(gross - costs);
+      if ($('#cGross')) $('#cGross').textContent = fmtMoney(gross);
+      if ($('#cCost')) $('#cCost').textContent = fmtMoney(costs);
+      if ($('#cNet')) {
+        $('#cNet').textContent = fmtMoney(net);
+        $('#cNet').className = net < 0 ? 'net-neg' : 'net-pos';
       }
+      return;
+    }
 
-      function renderRegister(profile) {
-        var suggested = [profile.first_name, profile.last_name].filter(Boolean).join(' ');
-        $('#app').innerHTML =
-          '<div class="card"><h1>Register</h1><div class="muted">Your Telegram account will be your login. An admin must approve it.</div>' +
-          '<form id="regForm">' +
-          '<label for="rName">Name *</label><input id="rName" value="' + esc(suggested) + '">' +
-          '<label for="rRole">Role *</label><select id="rRole">' +
-          ['Officer', 'Project Owner', 'Accountant', 'Admin'].map(function (r) { return '<option>' + r + '</option>'; }).join('') +
-          '</select>' +
-          '<label for="rPhone">Phone</label><input id="rPhone" type="tel">' +
-          '<div class="row-actions"><button class="primary" type="submit">Request access</button></div>' +
-          '</form></div>';
-        $('#regForm').addEventListener('submit', function (e) {
-          e.preventDefault();
-          call('apiRegister', initData, {
-            name: $('#rName').value,
-            role: $('#rRole').value,
-            phone: $('#rPhone').value
-          }).then(function () {
-            state.hello = { status: 'pending' };
-            render();
-          }).catch(function (err) { toast(err.message); });
+    var a1 = round2(num(getVal('A1 Qty')) * num(getVal('A1 Unit Price')));
+    var a2 = round2(num(getVal('A2 Qty')) * num(getVal('A2 Unit Price')));
+    var a3 = round2(num(getVal('A3 Qty')) * num(getVal('A3 Unit Price')));
+    setVal('A1 Total', a1.toFixed(2));
+    setVal('A2 Total', a2.toFixed(2));
+    setVal('A3 Total', a3.toFixed(2));
+    var paper = round2(a1 + a2 + a3);
+    if ($('#cPaper')) $('#cPaper').textContent = fmtMoney(paper);
+
+    if (tab === 'Approvals') {
+      var payment = num(getVal('Payment'));
+      var deductions = round2(num(getVal('Price')) + paper + num(getVal('Titer Price')));
+      var aprNet = round2(payment - deductions);
+      if ($('#cGross')) $('#cGross').textContent = fmtMoney(payment);
+      if ($('#cCost')) $('#cCost').textContent = fmtMoney(deductions);
+      if ($('#cNet')) {
+        $('#cNet').textContent = fmtMoney(aprNet);
+        $('#cNet').className = aprNet < 0 ? 'net-neg' : 'net-pos';
+      }
+    }
+  }
+
+  function collect(tab) {
+    var keys;
+    if (tab === 'Tasks') {
+      keys = ['Name', 'Project', 'Project Owner', 'Date', 'BOfficer',
+        'Sanitary Name', 'Sanitary Price', 'Electrical Name', 'Electrical Price',
+        'Architect Name', 'Architect Price', 'Structural Name', 'Structural Price',
+        'BOQ Name', 'BOQ Price', 'Paper Qty', 'Paper Unit Price', 'Advance', 'Final Payment'];
+    } else if (tab === 'Approvals') {
+      keys = ['Name', 'Price', 'Project', 'Project Owner', 'Date',
+        'A1 Qty', 'A1 Unit Price', 'A2 Qty', 'A2 Unit Price', 'A3 Qty', 'A3 Unit Price',
+        'Titer', 'Titer Price', 'Payment', 'Remark'];
+    } else {
+      keys = ['Name', 'Project', 'Date',
+        'A1 Qty', 'A1 Unit Price', 'A2 Qty', 'A2 Unit Price', 'A3 Qty', 'A3 Unit Price', 'Remark'];
+    }
+    var vals = {};
+    keys.forEach(function (k) { vals[k] = getVal(k); });
+    return vals;
+  }
+
+  function submitForm(tab) {
+    var vals = collect(tab);
+    if (!vals.Name) return toast('Name is mandatory.');
+    if (!vals.Project) return toast('Project is mandatory.');
+    saveLocalPrices({
+      A1: vals['A1 Unit Price'],
+      A2: vals['A2 Unit Price'],
+      A3: vals['A3 Unit Price'],
+      Paper: vals['Paper Unit Price']
+    });
+    var btn = $('#saveBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+    var action = state.editId ? 'apiUpdate' : 'apiSave';
+    var args = state.editId ? [initData, tab, state.editId, vals] : [initData, tab, vals];
+    call.apply(null, [action].concat(args)).then(function () {
+      haptic('success'); toast('Saved.');
+      setView('records');
+    }).catch(function (e) {
+      if (btn) { btn.disabled = false; btn.textContent = state.editId ? 'Update Record' : 'Save Record'; }
+      haptic('error'); toast(e.message);
+    });
+  }
+
+  /* ---------- records ---------- */
+  function columnsFor(tab) {
+    var base = [['RecordID', 'ID'], ['Name', 'Name'], ['Project', 'Project'], ['Date', 'Date'], ['Status', 'Status']];
+    if (tab === 'Tasks') {
+      return base.concat([
+        ['Advance', 'Advance', true],
+        ['Final Payment', 'Final', true],
+        ['Paper Total', 'Paper', true],
+        ['Net Value', 'Net Value', true]
+      ]);
+    }
+    if (tab === 'Approvals') {
+      return base.concat([
+        ['Price', 'Price', true],
+        ['Paper Total', 'Paper', true],
+        ['Titer Price', 'Titer', true],
+        ['Payment', 'Payment', true],
+        ['Net', 'Net', true]
+      ]);
+    }
+    return base.concat([
+      ['A1 Qty', 'A1', true],
+      ['A2 Qty', 'A2', true],
+      ['A3 Qty', 'A3', true],
+      ['Total Price', 'Total Price', true]
+    ]);
+  }
+
+  function renderRecords() {
+    setContent('<div class="card muted">Loading…</div>');
+    var tab = state.recordTab || 'Tasks';
+    call('apiList', initData, tab, { project: state.recordProject || '', status: state.recordStatus || '' })
+      .then(function (rows) {
+        state.lastRows = rows || [];
+        var q = (state.recordSearch || '').toLowerCase().trim();
+        var filtered = rows.filter(function (r) {
+          if (!q) return true;
+          return Object.keys(r).some(function (k) {
+            return String(r[k] == null ? '' : r[k]).toLowerCase().indexOf(q) >= 0;
+          });
         });
-      }
 
-      function renderPending() {
-        $('#app').innerHTML =
-          '<div class="card"><h1>Access pending</h1>' +
-          '<div class="muted">Your registration is waiting for admin approval. Ask the admin to open Admin → Approve user.</div>' +
-          '<div class="row-actions"><button id="retry">Check again</button></div></div>';
-        $('#retry').addEventListener('click', boot);
-      }
+        var cols = columnsFor(tab);
+        var canApprove = state.config.canApprove;
+        var canWrite = state.config.canWrite;
+        var head = '<tr>' + cols.map(function (c) {
+          return '<th' + (c[2] ? ' class="num"' : '') + '>' + esc(c[1]) + '</th>';
+        }).join('') + '<th>Actions</th></tr>';
 
-      /* ---------- main shell ---------- */
-      function renderShell() {
-        if (!$('#shell')) {
-          var nav = [
-            ['newTasks', 'New Task'], ['newApprovals', 'Approval'], ['newPaperLog', 'Paper Log'],
-            ['records', 'Records'], ['payments', 'Payments']
-          ].filter(function (n) {
-            if (n[0].indexOf('new') === 0) return state.config.canWrite;
-            return true;
-          });
-          if (state.config.canAdmin) nav.push(['admin', 'Admin']);
+        var body = filtered.map(function (r) {
+          var cells = cols.map(function (c) {
+            var val = r[c[0]];
+            if (c[0] === 'Status') return '<td><span class="status ' + esc(val) + '">' + esc(val) + '</span></td>';
+            if (c[0] === 'RecordID') {
+              return '<td><button class="small" data-act="view" data-id="' + esc(r.RecordID) + '" data-tab="' + tab + '">' + esc(val) + '</button></td>';
+            }
+            if (c[2]) {
+              var isQty = c[0].indexOf('Qty') >= 0;
+              var txt = isQty ? num(val) : fmtMoney(val);
+              var cls = (c[0] === 'Net Value' || c[0] === 'Net') ? (num(val) < 0 ? 'num net-neg' : 'num net-pos') : 'num';
+              return '<td class="' + cls + '">' + esc(txt) + '</td>';
+            }
+            return '<td>' + esc(val) + '</td>';
+          }).join('');
+          var acts = ['<button class="small" data-act="view" data-id="' + esc(r.RecordID) + '" data-tab="' + tab + '">View</button>'];
+          if (canWrite) acts.push('<button class="small" data-act="edit" data-id="' + esc(r.RecordID) + '" data-tab="' + tab + '">Edit</button>');
+          if (canApprove && r.Status === 'Submitted') {
+            acts.push('<button class="small ok" data-act="approve" data-id="' + esc(r.RecordID) + '" data-tab="' + tab + '">Approve</button>');
+            acts.push('<button class="small danger" data-act="reject" data-id="' + esc(r.RecordID) + '" data-tab="' + tab + '">Reject</button>');
+          }
+          if (canApprove && r.Status !== 'Void') {
+            acts.push('<button class="small danger" data-act="void" data-id="' + esc(r.RecordID) + '" data-tab="' + tab + '">Void</button>');
+          }
+          return '<tr>' + cells + '<td><div class="row-actions" style="margin:0">' + acts.join('') + '</div></td></tr>';
+        }).join('');
 
-          $('#app').innerHTML =
-            '<div id="shell">' +
-            '<div class="card topbar"><div><h1>Office Management</h1>' +
-            '<span class="pill" id="userBadge"></span></div>' +
-            '<button class="small" id="closeBtn">Close</button></div>' +
-            '<div class="nav">' + nav.map(function (n) {
-              return '<button data-view="' + n[0] + '">' + n[1] + '</button>';
-            }).join('') + '</div>' +
-            '<div id="content"></div>' +
-            '</div>';
-          document.querySelectorAll('.nav button').forEach(function (b) {
-            b.addEventListener('click', function () { setView(b.dataset.view); });
-          });
-          $('#closeBtn').addEventListener('click', function () {
-            if (window.Telegram && Telegram.WebApp) Telegram.WebApp.close();
-          });
-        }
-        $('#userBadge').textContent = state.config.me.Name + ' · ' + state.config.me.Role;
-        if (!state.view || (!state.config.canWrite && state.view.indexOf('new') === 0)) {
-          state.view = state.config.canWrite ? 'newTasks' : 'records';
-        }
-        renderView();
-      }
-
-      function setView(v, edit) {
-        state.view = v;
-        if (edit === undefined) { state.editId = null; state.editValues = null; }
-        else { state.editId = edit.recordId; state.editValues = edit.values; }
-        renderView();
-      }
-
-      function renderView() {
-        document.querySelectorAll('.nav button').forEach(function (b) {
-          b.classList.toggle('active', b.dataset.view === state.view);
-        });
-        var v = state.view;
-        if (v === 'newTasks' || v === 'newApprovals' || v === 'newPaperLog') return renderForm(v.slice(3));
-        if (v === 'records') return renderRecords();
-        if (v === 'payments') return renderPayments();
-        if (v === 'admin') return renderAdmin();
-      }
-
-      /* ---------- entry forms ---------- */
-      function fieldHtml(f, value) {
-        var id = 'f_' + f.k.replace(/[^A-Za-z0-9]/g, '_');
-        var v = fmtInput(value, f.type);
-        var input;
-        if (f.type === 'textarea') {
-          input = '<textarea id="' + id + '" rows="3">' + esc(v) + '</textarea>';
-        } else {
-          var list = f.list ? ' list="' + f.list + '"' : '';
-          input = '<input id="' + id + '" type="' + f.type + '"' + list + ' value="' + esc(v) + '">';
-        }
-        return '<label for="' + id + '">' + esc(f.label) + (f.required ? ' *' : '') + '</label>' + input;
-      }
-
-      function renderForm(tab) {
-        var editing = !!state.editId;
-        var vals = state.editValues || {};
-        var defaultName = (state.config && state.config.me && state.config.me.Name) || '';
         var html =
-          '<div class="card"><h2>' + (editing ? 'Edit ' : 'New ') + esc(TITLES[tab]) + '</h2>' +
-          '<div class="muted">Fields marked * are mandatory. Name and Project are stored as separate values.</div>' +
-          '<form id="entryForm">' +
-          FORMS[tab].map(function (f) {
-            var val = vals[f.k] !== undefined ? vals[f.k] : (f.k === 'Name' ? defaultName : (f.k === 'Date' ? today() : ''));
-            return fieldHtml(f, val);
-          }).join('') +
-          datalistsHtml() +
-          '<div class="row-actions"><button type="submit" id="saveBtn" class="primary">Save</button>' +
-          '<button type="button" id="cancelEdit">Cancel</button></div>' +
-          '</form></div>';
-        setContent(html);
-        $('#entryForm').addEventListener('submit', function (e) { e.preventDefault(); submitForm(tab); });
-        $('#cancelEdit').addEventListener('click', function () {
-          setView(editing ? 'records' : state.view);
-        });
-      }
-
-      function collect(tab) {
-        var vals = {};
-        FORMS[tab].forEach(function (f) {
-          var el = document.getElementById('f_' + f.k.replace(/[^A-Za-z0-9]/g, '_'));
-          vals[f.k] = el ? String(el.value || '').trim() : '';
-        });
-        return vals;
-      }
-
-      function submitForm(tab) {
-        var vals = collect(tab);
-        if (!vals.Name) return toast('Name is mandatory.');
-        if (!vals.Project) return toast('Project is mandatory.');
-        var btn = $('#saveBtn');
-        if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
-        var action = state.editId ? 'apiUpdate' : 'apiSave';
-        var args = state.editId ? [initData, tab, state.editId, vals] : [initData, tab, vals];
-        call.apply(null, [action].concat(args)).then(function () {
-          haptic('success'); toast('Saved.');
-          setView('records');
-        }).catch(function (e) {
-          if (btn) { btn.disabled = false; btn.textContent = 'Save'; }
-          haptic('error'); toast(e.message);
-        });
-      }
-
-      /* ---------- records ---------- */
-      function columnsFor(tab) {
-        var base = [['RecordID', 'ID'], ['Name', 'Name'], ['Project', 'Project'], ['Date', 'Date'], ['Status', 'Status']];
-        if (tab === 'Tasks') return base.concat([
-          ['Advance', 'Advance'], ['Final Payment', 'Final'], ['Sanitary', 'San.'],
-          ['Electrical', 'Elec.'], ['Structural', 'Str.'], ['Archtict', 'Arch.'], ['BOQ', 'BOQ']
-        ]);
-        if (tab === 'Approvals') return base.concat([['Titer', 'Titer'], ['Payment', 'Payment'], ['Paper', 'Paper']]);
-        return base.concat([['A1', 'A1'], ['A2', 'A2'], ['A3', 'A3'], ['Price', 'Price']]);
-      }
-
-      function renderRecords() {
-        setContent('<div class="card muted">Loading…</div>');
-        var tab = state.recordTab || 'Tasks';
-        call('apiList', initData, tab, { project: state.recordProject || '', status: state.recordStatus || '' })
-          .then(function (rows) {
-            var cols = columnsFor(tab);
-            var canApprove = state.config.canApprove;
-            var canWrite = state.config.canWrite;
-            var head = '<tr>' + cols.map(function (c) { return '<th>' + esc(c[1]) + '</th>'; }).join('') +
-              (canWrite || canApprove ? '<th>Actions</th>' : '') + '</tr>';
-            var body = rows.map(function (r) {
-              var cells = cols.map(function (c) {
-                var val = r[c[0]];
-                if (c[0] === 'Status') return '<td><span class="status ' + esc(val) + '">' + esc(val) + '</span></td>';
-                if (c[0] === 'RecordID') {
-                  return canWrite
-                    ? '<td><button class="small" data-act="edit" data-id="' + esc(r.RecordID) + '" data-tab="' + tab + '">' + esc(val) + '</button></td>'
-                    : '<td>' + esc(val) + '</td>';
-                }
-                return '<td>' + esc(val) + '</td>';
-              }).join('');
-              var acts = [];
-              if (canWrite) acts.push('<button class="small" data-act="edit" data-id="' + esc(r.RecordID) + '" data-tab="' + tab + '">Edit</button>');
-              if (canApprove && r.Status === 'Submitted') {
-                acts.push('<button class="small ok" data-act="approve" data-id="' + esc(r.RecordID) + '" data-tab="' + tab + '">Approve</button>');
-                acts.push('<button class="small danger" data-act="reject" data-id="' + esc(r.RecordID) + '" data-tab="' + tab + '">Reject</button>');
-              }
-              if (canApprove && r.Status !== 'Void') {
-                acts.push('<button class="small danger" data-act="void" data-id="' + esc(r.RecordID) + '" data-tab="' + tab + '">Void</button>');
-              }
-              return '<tr>' + cells + (acts.length ? '<td><div class="row-actions">' + acts.join('') + '</div></td>' : '') + '</tr>';
-            }).join('');
-
-            var html =
-              '<div class="card"><h2>Records</h2>' +
-              '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-              '<select id="recTab">' + DATA_TABS.map(function (t) {
-                return '<option value="' + t + '"' + (t === tab ? ' selected' : '') + '>' + esc(TITLES[t]) + '</option>';
-              }).join('') + '</select>' +
-              '<input id="recProject" list="projects" placeholder="Filter project" value="' + esc(state.recordProject || '') + '">' +
-              '<select id="recStatus"><option value="">Any status</option>' +
+          '<div class="card"><h2>Records (' + filtered.length + ')</h2>' +
+          '<div class="filters">' +
+            '<select id="recTab">' + DATA_TABS.map(function (t) {
+              return '<option value="' + t + '"' + (t === tab ? ' selected' : '') + '>' + esc(TITLES[t]) + '</option>';
+            }).join('') + '</select>' +
+            '<input id="recSearch" placeholder="Search name, ID, staff…" value="' + esc(state.recordSearch || '') + '">' +
+            '<input id="recProject" list="projects" placeholder="Filter project" value="' + esc(state.recordProject || '') + '">' +
+            '<select id="recStatus"><option value="">Any status</option>' +
               ['Submitted', 'Approved', 'Rejected', 'Void'].map(function (s) {
                 return '<option' + (s === state.recordStatus ? ' selected' : '') + '>' + s + '</option>';
               }).join('') + '</select>' +
-              '</div>' + datalistsHtml() +
-              (rows.length ? '<div class="scroll"><table>' + head + body + '</table></div>' : '<div class="muted" style="margin-top:10px">No records found.</div>') +
-              '</div>';
-            setContent(html);
-            $('#recTab').addEventListener('change', function (e) { state.recordTab = e.target.value; renderRecords(); });
-            $('#recProject').addEventListener('change', function (e) { state.recordProject = e.target.value; renderRecords(); });
-            $('#recStatus').addEventListener('change', function (e) { state.recordStatus = e.target.value; renderRecords(); });
-            document.querySelectorAll('button[data-act]').forEach(function (b) {
-              b.addEventListener('click', function () { handleRecordAction(b.dataset.act, b.dataset.id, b.dataset.tab); });
-            });
-          }).catch(function (e) {
-            setContent('<div class="card">' + esc(e.message) + '</div>');
-          });
-      }
+          '</div>' + datalistsHtml() +
+          (filtered.length ? '<div class="scroll"><table>' + head + body + '</table></div>' : '<div class="muted">No records found.</div>') +
+          '</div>';
+        setContent(html);
+        $('#recTab').addEventListener('change', function (e) { state.recordTab = e.target.value; renderRecords(); });
+        $('#recProject').addEventListener('change', function (e) { state.recordProject = e.target.value; renderRecords(); });
+        $('#recStatus').addEventListener('change', function (e) { state.recordStatus = e.target.value; renderRecords(); });
+        $('#recSearch').addEventListener('input', function (e) { state.recordSearch = e.target.value; });
+        $('#recSearch').addEventListener('change', function () { renderRecords(); });
+        document.querySelectorAll('button[data-act]').forEach(function (b) {
+          b.addEventListener('click', function () { handleRecordAction(b.dataset.act, b.dataset.id, b.dataset.tab); });
+        });
+      }).catch(function (e) {
+        setContent('<div class="card">' + esc(e.message) + '</div>');
+      });
+  }
 
-      function handleRecordAction(act, id, tab) {
-        if (act === 'edit') {
-          call('apiList', initData, tab, {}).then(function (rows) {
-            var row = rows.filter(function (r) { return String(r.RecordID) === String(id); })[0];
-            if (row) setView('new' + tab, { recordId: id, values: row });
-          }).catch(function (e) { toast(e.message); });
-          return;
-        }
-        var note = '';
-        if (act === 'reject') note = window.prompt('Reason (optional)') || '';
-        var p;
-        if (act === 'approve') p = call('apiApprove', initData, tab, id, 'Approve', '');
-        else if (act === 'reject') p = call('apiApprove', initData, tab, id, 'Reject', note);
-        else p = call('apiVoid', initData, tab, id);
-        p.then(function () { haptic('success'); toast('Done.'); renderRecords(); })
+  function openDetailModal(row, tab) {
+    var skip = { TelegramID: 1, CreatedAt: 1, UpdatedAt: 1 };
+    var items = Object.keys(row).filter(function (k) {
+      return !skip[k] && row[k] !== '' && row[k] !== null && row[k] !== undefined;
+    }).map(function (k) {
+      return '<div class="detail-item"><div class="detail-k">' + esc(k) + '</div><div class="detail-v">' + esc(row[k]) + '</div></div>';
+    }).join('');
+    showModal(
+      '<h2>' + esc(TITLES[tab]) + ' · ' + esc(row.RecordID) + '</h2>' +
+      '<div class="detail-grid">' + items + '</div>' +
+      '<div class="row-actions"><button class="primary" id="closeModalBtn">Close</button></div>'
+    );
+    $('#closeModalBtn').addEventListener('click', closeModal);
+  }
+
+  function handleRecordAction(act, id, tab) {
+    var row = (state.lastRows || []).filter(function (r) { return String(r.RecordID) === String(id); })[0];
+    if (act === 'view') {
+      if (row) openDetailModal(row, tab);
+      return;
+    }
+    if (act === 'edit') {
+      if (row) setView('new' + tab, { recordId: id, values: row });
+      else {
+        call('apiList', initData, tab, {}).then(function (rows) {
+          var found = rows.filter(function (r) { return String(r.RecordID) === String(id); })[0];
+          if (found) setView('new' + tab, { recordId: id, values: found });
+        }).catch(function (e) { toast(e.message); });
+      }
+      return;
+    }
+    if (act === 'reject') {
+      showModal(
+        '<h2>Reject ' + esc(id) + '</h2>' +
+        '<label for="rejNote">Reason (optional)</label><textarea id="rejNote" placeholder="Enter note…"></textarea>' +
+        '<div class="row-actions"><button class="primary danger" id="confirmRej">Reject</button><button id="cancelRej">Cancel</button></div>'
+      );
+      $('#cancelRej').addEventListener('click', closeModal);
+      $('#confirmRej').addEventListener('click', function () {
+        var note = $('#rejNote').value || '';
+        closeModal();
+        call('apiApprove', initData, tab, id, 'Reject', note)
+          .then(function () { haptic('success'); toast('Rejected.'); renderRecords(); })
           .catch(function (e) { haptic('error'); toast(e.message); });
+      });
+      return;
+    }
+    var p = act === 'approve'
+      ? call('apiApprove', initData, tab, id, 'Approve', '')
+      : call('apiVoid', initData, tab, id);
+    p.then(function () { haptic('success'); toast('Done.'); renderRecords(); })
+      .catch(function (e) { haptic('error'); toast(e.message); });
+  }
+
+  /* ---------- payments & financial summary ---------- */
+  function renderPayments() {
+    setContent('<div class="card muted">Loading…</div>');
+    Promise.all([
+      call('apiList', initData, 'Tasks', {}),
+      call('apiList', initData, 'Approvals', {}),
+      call('apiList', initData, 'PaperLog', {})
+    ]).then(function (res) {
+      var active = function (r) { return r.Status !== 'Void' && r.Status !== 'Rejected'; };
+      var tasks = (res[0] || []).filter(active);
+      var approvals = (res[1] || []).filter(active);
+      var papers = (res[2] || []).filter(active);
+
+      var ledger = [];
+      var byProj = {};
+      function addProj(proj, gross, cost, net, paperLog) {
+        var p = proj || '(No Project)';
+        if (!byProj[p]) byProj[p] = { gross: 0, cost: 0, net: 0, paper: 0 };
+        byProj[p].gross += gross;
+        byProj[p].cost += cost;
+        byProj[p].net += net;
+        byProj[p].paper += paperLog;
       }
 
-      /* ---------- payments summary ---------- */
-      function num(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+      var totGross = 0, totCost = 0, totNet = 0, totPaperLog = 0;
 
-      function renderPayments() {
-        setContent('<div class="card muted">Loading…</div>');
-        Promise.all([
-          call('apiList', initData, 'Tasks', {}),
-          call('apiList', initData, 'Approvals', {})
-        ]).then(function (res) {
-          var rows = [];
-          res[0].forEach(function (r) {
-            rows.push({ source: 'Tasks', id: r.RecordID, name: r.Name, project: r.Project, date: r.Date, type: 'Advance', amount: num(r.Advance), status: r.Status });
-            rows.push({ source: 'Tasks', id: r.RecordID, name: r.Name, project: r.Project, date: r.Date, type: 'Final Payment', amount: num(r['Final Payment']), status: r.Status });
-          });
-          res[1].forEach(function (r) {
-            rows.push({ source: 'Approvals', id: r.RecordID, name: r.Name, project: r.Project, date: r.Date, type: 'Payment (Titer)', amount: num(r.Payment), status: r.Status });
-          });
-          rows = rows.filter(function (r) { return r.amount !== 0 && r.status !== 'Void' && r.status !== 'Rejected'; });
+      tasks.forEach(function (r) {
+        var gross = num(r.Advance) + num(r['Final Payment']);
+        var cost = num(r['Sanitary Price']) + num(r['Electrical Price']) + num(r['Architect Price']) +
+          num(r['Structural Price']) + num(r['BOQ Price']) + num(r['Paper Total']);
+        var net = r['Net Value'] !== '' && r['Net Value'] !== undefined ? num(r['Net Value']) : round2(gross - cost);
+        totGross += gross; totCost += cost; totNet += net;
+        addProj(r.Project, gross, cost, net, 0);
+        ledger.push({ id: r.RecordID, src: 'Tasks', date: r.Date, name: r.Name, project: r.Project, gross: gross, cost: cost, net: net, status: r.Status });
+      });
 
-          var total = rows.reduce(function (s, r) { return s + r.amount; }, 0);
-          var byProject = {};
-          rows.forEach(function (r) { byProject[r.project] = (byProject[r.project] || 0) + r.amount; });
+      approvals.forEach(function (r) {
+        var gross = num(r.Payment);
+        var cost = num(r.Price) + num(r['Paper Total']) + num(r['Titer Price']);
+        var net = r.Net !== '' && r.Net !== undefined ? num(r.Net) : round2(gross - cost);
+        totGross += gross; totCost += cost; totNet += net;
+        addProj(r.Project, gross, cost, net, 0);
+        ledger.push({ id: r.RecordID, src: 'Approvals', date: r.Date, name: r.Name, project: r.Project, gross: gross, cost: cost, net: net, status: r.Status });
+      });
 
-          var table = rows.length ? '<div class="scroll"><table><tr><th>ID</th><th>Date</th><th>Name</th><th>Project</th><th>Type</th><th>Amount</th><th>Status</th></tr>' +
-            rows.map(function (r) {
-              return '<tr><td>' + esc(r.id) + '</td><td>' + esc(r.date) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.project) +
-                '</td><td>' + esc(r.type) + '</td><td>' + r.amount.toFixed(2) + '</td><td><span class="status ' + esc(r.status) + '">' + esc(r.status) + '</span></td></tr>';
-            }).join('') + '</table></div>' : '<div class="muted">No payment entries.</div>';
+      papers.forEach(function (r) {
+        var pTotal = num(r['Total Price']);
+        totPaperLog += pTotal;
+        addProj(r.Project, 0, 0, 0, pTotal);
+      });
 
-          var proj = Object.keys(byProject).map(function (k) {
-            return '<tr><td>' + esc(k) + '</td><td>' + byProject[k].toFixed(2) + '</td></tr>';
-          }).join('');
+      var projRows = Object.keys(byProj).map(function (p) {
+        var d = byProj[p];
+        return '<tr><td>' + esc(p) + '</td><td class="num">' + fmtMoney(d.gross) + '</td><td class="num">' + fmtMoney(d.cost) +
+          '</td><td class="num ' + (d.net < 0 ? 'net-neg' : 'net-pos') + '">' + fmtMoney(d.net) + '</td><td class="num">' + fmtMoney(d.paper) + '</td></tr>';
+      }).join('');
 
-          setContent(
-            '<div class="card"><h2>Payment summary</h2><div class="banner">Total recorded: <strong>' + total.toFixed(2) + '</strong></div>' +
-            (proj ? '<div class="scroll"><table><tr><th>Project</th><th>Total</th></tr>' + proj + '</table></div>' : '') +
-            '</div><div class="card"><h2>Entries</h2>' + table + '</div>'
-          );
-        }).catch(function (e) { setContent('<div class="card">' + esc(e.message) + '</div>'); });
-      }
+      var ledgerRows = ledger.map(function (l) {
+        return '<tr><td>' + esc(l.id) + '</td><td>' + esc(l.src) + '</td><td>' + esc(l.date) + '</td><td>' + esc(l.name) +
+          '</td><td>' + esc(l.project) + '</td><td class="num">' + fmtMoney(l.gross) + '</td><td class="num">' + fmtMoney(l.cost) +
+          '</td><td class="num ' + (l.net < 0 ? 'net-neg' : 'net-pos') + '">' + fmtMoney(l.net) +
+          '</td><td><span class="status ' + esc(l.status) + '">' + esc(l.status) + '</span></td></tr>';
+      }).join('');
 
-      /* ---------- admin ---------- */
-      function renderAdmin() {
-        setContent('<div class="card muted">Loading…</div>');
-        call('apiUsers', initData).then(function (users) {
-          var body = users.map(function (u) {
-            var acts = u.Active === 'Pending' ?
-              '<button class="small ok" data-uid="' + esc(u.TelegramID) + '" data-dec="Approve">Approve</button>' +
-              '<button class="small danger" data-uid="' + esc(u.TelegramID) + '" data-dec="Reject">Reject</button>' : esc(u.Active);
-            return '<tr><td>' + esc(u.Name) + '</td><td>' + esc(u.Role) + '</td><td>' + esc(u.Phone) + '</td><td>' + acts + '</td></tr>';
-          }).join('');
-          setContent('<div class="card"><h2>Users</h2><div class="scroll"><table><tr><th>Name</th><th>Role</th><th>Phone</th><th>Status</th></tr>' + body + '</table></div></div>');
-          document.querySelectorAll('button[data-uid]').forEach(function (b) {
-            b.addEventListener('click', function () {
-              call('apiApproveUser', initData, b.dataset.uid, b.dataset.dec)
-                .then(function () { haptic('success'); toast('Done.'); renderAdmin(); })
-                .catch(function (e) { toast(e.message); });
-            });
-          });
-        }).catch(function (e) { setContent('<div class="card">' + esc(e.message) + '</div>'); });
-      }
+      setContent(
+        '<div class="card"><h2>Financial Summary</h2>' +
+        '<div class="muted" style="margin-bottom:10px">Excludes Void and Rejected records.</div>' +
+        '<div class="kpi-grid">' +
+          '<div class="kpi"><div class="k-label">Gross Payments</div><div class="k-val">' + fmtMoney(totGross) + '</div></div>' +
+          '<div class="kpi"><div class="k-label">Total Deductions</div><div class="k-val">' + fmtMoney(totCost) + '</div></div>' +
+          '<div class="kpi"><div class="k-label">Total Net Value</div><div class="k-val ' + (totNet < 0 ? 'net-neg' : 'net-pos') + '">' + fmtMoney(totNet) + '</div></div>' +
+          '<div class="kpi"><div class="k-label">Paper Log Total</div><div class="k-val">' + fmtMoney(totPaperLog) + '</div></div>' +
+        '</div>' +
+        (projRows ? '<h3>By Project</h3><div class="scroll"><table><tr><th>Project</th><th class="num">Gross</th><th class="num">Deductions</th><th class="num">Net</th><th class="num">Paper Log</th></tr>' + projRows + '</table></div>' : '') +
+        '</div>' +
+        '<div class="card"><h2>Payment Ledger</h2>' +
+        (ledgerRows ? '<div class="scroll"><table><tr><th>ID</th><th>Register</th><th>Date</th><th>Name</th><th>Project</th><th class="num">Gross</th><th class="num">Deductions</th><th class="num">Net</th><th>Status</th></tr>' + ledgerRows + '</table></div>' : '<div class="muted">No payment entries.</div>') +
+        '</div>'
+      );
+    }).catch(function (e) { setContent('<div class="card">' + esc(e.message) + '</div>'); });
+  }
 
-      boot();
-    })();
-  </script>
+  /* ---------- admin ---------- */
+  function renderAdmin() {
+    setContent('<div class="card muted">Loading…</div>');
+    call('apiUsers', initData).then(function (users) {
+      var up = (state.config && state.config.unitPrices) || {};
+      var settingsHtml =
+        '<div class="card"><h2>Default Unit Prices</h2>' +
+        '<div class="muted">Saved unit prices auto-fill on Tasks, Approvals, and Paper Log forms so staff only enter quantities.</div>' +
+        '<form id="settingsForm">' +
+        '<div class="grid-2">' +
+          inputHtml('set_A1', 'A1 Unit Price', 'number', up.A1 || 0) +
+          inputHtml('set_A2', 'A2 Unit Price', 'number', up.A2 || 0) +
+          inputHtml('set_A3', 'A3 Unit Price', 'number', up.A3 || 0) +
+          inputHtml('set_Paper', 'Task Paper Unit Price', 'number', up.Paper || 0) +
+        '</div>' +
+        '<div class="row-actions"><button type="submit" id="saveSetBtn" class="primary">Save Default Prices</button></div>' +
+        '</form></div>';
+
+      var body = users.map(function (u) {
+        var acts = u.Active === 'Pending'
+          ? '<button class="small ok" data-uid="' + esc(u.TelegramID) + '" data-dec="Approve">Approve</button>' +
+            '<button class="small danger" data-uid="' + esc(u.TelegramID) + '" data-dec="Reject">Reject</button>'
+          : '<span class="status ' + esc(u.Active === 'Active' ? 'Approved' : u.Active) + '">' + esc(u.Active) + '</span>';
+        return '<tr><td>' + esc(u.Name) + '</td><td>' + esc(u.Role) + '</td><td>' + esc(u.Phone) + '</td><td>' + acts + '</td></tr>';
+      }).join('');
+
+      setContent(
+        settingsHtml +
+        '<div class="card"><h2>Users</h2><div class="scroll"><table><tr><th>Name</th><th>Role</th><th>Phone</th><th>Status</th></tr>' + body + '</table></div></div>'
+      );
+
+      $('#settingsForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var btn = $('#saveSetBtn');
+        btn.disabled = true; btn.textContent = 'Saving…';
+        var payload = {
+          A1: getVal('set_A1'),
+          A2: getVal('set_A2'),
+          A3: getVal('set_A3'),
+          Paper: getVal('set_Paper')
+        };
+        call('apiSaveSettings', initData, payload).then(function (res) {
+          if (res && res.unitPrices) state.config.unitPrices = res.unitPrices;
+          saveLocalPrices(payload);
+          btn.disabled = false; btn.textContent = 'Save Default Prices';
+          haptic('success'); toast('Default prices saved.');
+        }).catch(function (err) {
+          btn.disabled = false; btn.textContent = 'Save Default Prices';
+          toast(err.message);
+        });
+      });
+
+      document.querySelectorAll('button[data-uid]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          call('apiApproveUser', initData, b.dataset.uid, b.dataset.dec)
+            .then(function () { haptic('success'); toast('Done.'); renderAdmin(); })
+            .catch(function (e) { toast(e.message); });
+        });
+      });
+    }).catch(function (e) { setContent('<div class="card">' + esc(e.message) + '</div>'); });
+  }
+
+  boot();
+})();
+</script>
 </body>
-
 </html>
