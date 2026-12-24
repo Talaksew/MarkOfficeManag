@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <title>Office Management</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root{
     --bg:#f2f4f8; --card:#ffffff; --text:#181a1f; --muted:#6b7280;
     --line:#e5e7eb; --accent:#2481cc; --accent-soft:rgba(36,129,204,.10);
+    --accent-btn:var(--accent); --accent-btn-text:#fff; --accent-line:rgba(36,129,204,.25);
     --danger:#dc2626; --danger-soft:rgba(220,38,38,.10);
     --ok:#16a34a; --ok-soft:rgba(22,163,74,.12);
     --warn:#d97706; --warn-soft:rgba(217,119,6,.12);
@@ -36,13 +38,15 @@
   }
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
   input[readonly]{background:var(--surface);font-weight:600;color:var(--text)}
+  select option{background:var(--card);color:var(--text)}
+  input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
   textarea{min-height:68px;resize:vertical}
   button{
     border:1px solid var(--line);background:var(--card);color:var(--text);
     padding:9px 14px;border-radius:10px;font:inherit;font-weight:500;cursor:pointer;
   }
   button:disabled{opacity:.55;cursor:not-allowed}
-  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  button.primary{background:var(--accent-btn);border-color:var(--accent-btn);color:var(--accent-btn-text);font-weight:600}
   button.small{padding:5px 9px;font-size:12px;border-radius:8px}
   button.danger{color:var(--danger);border-color:rgba(220,38,38,.3)}
   button.ok{color:var(--ok);border-color:rgba(22,163,74,.35)}
@@ -50,7 +54,7 @@
   .pill{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:20px;padding:3px 10px;font-size:11.5px;font-weight:600}
   .nav{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;margin-bottom:8px}
   .nav button{white-space:nowrap;border-radius:20px;padding:7px 13px;font-size:13px;font-weight:600}
-  .nav button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .nav button.active{background:var(--accent-btn);border-color:var(--accent-btn);color:var(--accent-btn-text)}
   .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
   .pair-row{
@@ -63,15 +67,16 @@
   }
   .pair-title{grid-column:1 / -1;font-size:12px;font-weight:700;color:var(--text)}
   .pair-row label,.paper-row label{margin:0 0 3px;font-size:11.5px}
+  .subtle{font-size:11.5px;color:var(--muted)}
   .row-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
   .calc-box{
-    background:var(--accent-soft);border:1px solid rgba(36,129,204,.25);
+    background:var(--accent-soft);border:1px solid var(--accent-line);
     border-radius:12px;padding:12px;margin-top:12px;
   }
   .calc-line{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:3px 0}
   .calc-total{
     display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700;
-    margin-top:6px;padding-top:8px;border-top:1px solid rgba(36,129,204,.25);
+    margin-top:6px;padding-top:8px;border-top:1px solid var(--accent-line);
   }
   .net-pos{color:var(--ok)}
   .net-neg{color:var(--danger)}
@@ -122,7 +127,7 @@
 
   // 1. Deploy your Google Sheet Apps Script as a Web App (Execute as: Me, Who has access: Anyone).
   // 2. Paste the Web App URL (ending in /exec) between the quotes below:
-  var API_URL = 'https://script.google.com/macros/s/AKfycbxuMm5RZ5rKi6gEanJ643UKHhKojt0LhsCnpQwxZ9p4qzUSOJuDT4mwi-ZrT_C-8V_XOA/exec';
+  var API_URL = 'https://script.google.com/macros/s/AKfycbwgO9J6-BzKViimJKCM9Tvsz0fqSE9QXOv22CqlL6syKvjS5e19aKlZ-fCBZO0xcYxeDw/exec';
 
   var LS_PRICES_KEY = 'mom_unit_prices_v1';
   var root = document.documentElement;
@@ -140,7 +145,8 @@
     { nameKey: 'Sanitary Name', priceKey: 'Sanitary Price', title: 'Sanitary' },
     { nameKey: 'Electrical Name', priceKey: 'Electrical Price', title: 'Electrical' },
     { nameKey: 'Architect Name', priceKey: 'Architect Price', title: 'Architect' },
-    { nameKey: 'Structural Name', priceKey: 'Structural Price', title: 'Structural' },
+    { nameKey: 'Structural 1 Name', priceKey: 'Structural 1 Price', title: 'Structural 1' },
+    { nameKey: 'Structural 2 Name', priceKey: 'Structural 2 Price', title: 'Structural 2' },
     { nameKey: 'BOQ Name', priceKey: 'BOQ Price', title: 'BOQ' }
   ];
 
@@ -158,15 +164,52 @@
   };
 
   /* ---------- Telegram chrome ---------- */
+  function isDarkColor(c) {
+    if (!c) return false;
+    var m = String(c).trim().match(/^#([0-9a-f]{6})$/i);
+    if (!m) return false;
+    var hex = m[1];
+    var r = parseInt(hex.slice(0,2),16), g = parseInt(hex.slice(2,4),16), b = parseInt(hex.slice(4,6),16);
+    return (r * 299 + g * 587 + b * 114) / 1000 < 120;
+  }
+
   if (window.Telegram && Telegram.WebApp) {
     var tp = Telegram.WebApp.themeParams || {};
     var themeMap = {
-      bg_color: '--bg', secondary_bg_color: '--surface', text_color: '--text',
-      hint_color: '--muted', button_color: '--accent', link_color: '--accent'
+      bg_color: '--bg',
+      secondary_bg_color: '--surface',
+      section_bg_color: '--card',
+      text_color: '--text',
+      hint_color: '--muted',
+      subtitle_text_color: '--muted',
+      button_color: '--accent-btn',
+      button_text_color: '--accent-btn-text',
+      link_color: '--accent',
+      accent_text_color: '--accent',
+      section_separator_color: '--line',
+      destructive_text_color: '--danger'
     };
     Object.keys(themeMap).forEach(function (k) {
       if (tp[k]) root.style.setProperty(themeMap[k], tp[k]);
     });
+    // Night mode compatibility: keep borders/surfaces/button labels readable with Telegram's dark palette.
+    var bg = tp.bg_color || '';
+    var dark = (Telegram.WebApp.colorScheme === 'dark') || isDarkColor(bg);
+    if (dark) {
+      if (!tp.section_separator_color) root.style.setProperty('--line', 'rgba(255,255,255,.14)');
+      if (!tp.secondary_bg_color) root.style.setProperty('--surface', 'rgba(255,255,255,.06)');
+      if (!tp.section_bg_color) root.style.setProperty('--card', tp.secondary_bg_color ? 'var(--surface)' : 'rgba(255,255,255,.08)');
+      if (!tp.button_color) root.style.setProperty('--accent-btn', 'var(--accent)');
+      root.style.setProperty('--accent-soft', 'rgba(36,129,204,.18)');
+      root.style.setProperty('--accent-line', 'rgba(120,180,255,.30)');
+      root.style.setProperty('--ok-soft', 'rgba(22,163,74,.18)');
+      root.style.setProperty('--danger-soft', 'rgba(220,38,38,.18)');
+      root.style.setProperty('--warn-soft', 'rgba(217,119,6,.18)');
+      document.body.style.colorScheme = 'dark';
+    } else {
+      if (!tp.button_text_color) root.style.setProperty('--accent-btn-text', '#fff');
+      document.body.style.colorScheme = 'light';
+    }
     Telegram.WebApp.ready();
     Telegram.WebApp.expand();
     initData = Telegram.WebApp.initData || '';
@@ -250,7 +293,7 @@
   function saveLocalPrices(obj) {
     try {
       var cur = getSavedLocalPrices();
-      ['A1', 'A2', 'A3', 'Paper'].forEach(function (k) {
+      ['A1', 'A2', 'A3', 'A4', 'Paper'].forEach(function (k) {
         if (num(obj[k]) > 0) cur[k] = num(obj[k]);
       });
       localStorage.setItem(LS_PRICES_KEY, JSON.stringify(cur));
@@ -454,18 +497,23 @@
     var bodyHtml = '';
 
     if (tab === 'Tasks') {
-      var paperPrice = vals['Paper Unit Price'] !== undefined && vals['Paper Unit Price'] !== ''
-        ? vals['Paper Unit Price']
-        : (editing ? '' : defaultUnitPrice('Paper'));
       bodyHtml =
         '<h3>General Information</h3>' +
-        '<div class="grid-2">' +
+        '<div class="pair-row">' +
+          '<div class="pair-title">Name / Assigned Person</div>' +
           inputHtml('Name', 'Name', 'text', vName, { required: true }) +
+          inputHtml('Name Price', 'Price / Fee', 'number', vals['Name Price'] || '', { placeholder: '0.00' }) +
+        '</div>' +
+        '<div class="grid-3">' +
           inputHtml('Project', 'Project', 'text', vals.Project || '', { required: true, list: 'projects' }) +
           inputHtml('Project Owner', 'Project Owner', 'text', vals['Project Owner'] || '', { list: 'owners' }) +
           inputHtml('Date', 'Date', 'date', vDate) +
         '</div>' +
-        inputHtml('BOfficer', 'Building Officer (BOfficer)', 'text', vals.BOfficer || '', { list: 'staff' }) +
+        '<div class="pair-row">' +
+          '<div class="pair-title">Building Officer (BOfficer)</div>' +
+          inputHtml('BOfficer', 'Person Name', 'text', vals.BOfficer || '', { list: 'staff', placeholder: 'Officer name' }) +
+          inputHtml('BOfficer Price', 'Price / Fee', 'number', vals['BOfficer Price'] || '', { placeholder: '0.00' }) +
+        '</div>' +
         '<h3>Discipline Assignments (Person &amp; Fee)</h3>' +
         TASK_DISCIPLINES.map(function (d) {
           return '<div class="pair-row">' +
@@ -474,13 +522,11 @@
             inputHtml(d.priceKey, 'Price / Fee', 'number', vals[d.priceKey] || '', { placeholder: '0.00' }) +
           '</div>';
         }).join('') +
-        '<h3>Paper</h3>' +
-        '<div class="paper-row">' +
-          '<div class="pair-title">Paper</div>' +
-          inputHtml('Paper Qty', 'Number (Qty)', 'number', vals['Paper Qty'] || '', { placeholder: '0' }) +
-          inputHtml('Paper Unit Price', 'Unit Price', 'number', paperPrice, { placeholder: 'Default' }) +
-          inputHtml('Paper Total', 'Calculated Price', 'number', vals['Paper Total'] || '0.00', { readonly: true }) +
-        '</div>' +
+        '<h3>Paper (A1–A4, unit prices auto-filled)</h3>' +
+        paperSizeRowHtml('A1', vals, editing) +
+        paperSizeRowHtml('A2', vals, editing) +
+        paperSizeRowHtml('A3', vals, editing) +
+        paperSizeRowHtml('A4', vals, editing) +
         '<h3>Payment &amp; Net Value</h3>' +
         '<div class="grid-2">' +
           inputHtml('Advance', 'Advance', 'number', vals.Advance || '', { placeholder: '0.00' }) +
@@ -488,7 +534,8 @@
         '</div>' +
         '<div class="calc-box" id="liveCalc">' +
           '<div class="calc-line"><span>Total Payment (Advance + Final)</span><strong id="cGross">0.00</strong></div>' +
-          '<div class="calc-line"><span>Total Deductions (Disciplines + Paper)</span><strong id="cCost">0.00</strong></div>' +
+          '<div class="calc-line"><span>Paper Total (A1–A4)</span><strong id="cPaper">0.00</strong></div>' +
+          '<div class="calc-line"><span>Total Deductions (Name + BOfficer + Disciplines + Paper)</span><strong id="cCost">0.00</strong></div>' +
           '<div class="calc-total"><span>Net Value</span><span id="cNet">0.00</span></div>' +
         '</div>';
     } else if (tab === 'Approvals') {
@@ -505,6 +552,7 @@
         paperSizeRowHtml('A1', vals, editing) +
         paperSizeRowHtml('A2', vals, editing) +
         paperSizeRowHtml('A3', vals, editing) +
+        paperSizeRowHtml('A4', vals, editing) +
         '<h3>Titer &amp; Net Settlement</h3>' +
         '<div class="grid-2">' +
           inputHtml('Titer', 'Titer (Approval Task)', 'text', vals.Titer || '', { placeholder: 'Task description' }) +
@@ -514,7 +562,7 @@
         inputHtml('Remark', 'Remark', 'textarea', vals.Remark || '') +
         '<div class="calc-box" id="liveCalc">' +
           '<div class="calc-line"><span>Gross Payment</span><strong id="cGross">0.00</strong></div>' +
-          '<div class="calc-line"><span>Paper Total (A1 + A2 + A3)</span><strong id="cPaper">0.00</strong></div>' +
+          '<div class="calc-line"><span>Paper Total (A1–A4)</span><strong id="cPaper">0.00</strong></div>' +
           '<div class="calc-line"><span>Total Deductions (Price + Paper + Titer)</span><strong id="cCost">0.00</strong></div>' +
           '<div class="calc-total"><span>Net Value</span><span id="cNet">0.00</span></div>' +
         '</div>';
@@ -530,6 +578,7 @@
         paperSizeRowHtml('A1', vals, editing) +
         paperSizeRowHtml('A2', vals, editing) +
         paperSizeRowHtml('A3', vals, editing) +
+        paperSizeRowHtml('A4', vals, editing) +
         inputHtml('Remark', 'Remark', 'textarea', vals.Remark || '') +
         '<div class="calc-box" id="liveCalc">' +
           '<div class="calc-total"><span>Total Price</span><span id="cPaper">0.00</span></div>' +
@@ -554,10 +603,19 @@
   }
 
   function recalcForm(tab) {
+    var a1 = round2(num(getVal('A1 Qty')) * num(getVal('A1 Unit Price')));
+    var a2 = round2(num(getVal('A2 Qty')) * num(getVal('A2 Unit Price')));
+    var a3 = round2(num(getVal('A3 Qty')) * num(getVal('A3 Unit Price')));
+    var a4 = round2(num(getVal('A4 Qty')) * num(getVal('A4 Unit Price')));
+    if ($('#' + fieldId('A1 Total'))) setVal('A1 Total', a1.toFixed(2));
+    if ($('#' + fieldId('A2 Total'))) setVal('A2 Total', a2.toFixed(2));
+    if ($('#' + fieldId('A3 Total'))) setVal('A3 Total', a3.toFixed(2));
+    if ($('#' + fieldId('A4 Total'))) setVal('A4 Total', a4.toFixed(2));
+    var paper = round2(a1 + a2 + a3 + a4);
+    if ($('#cPaper')) $('#cPaper').textContent = fmtMoney(paper);
+
     if (tab === 'Tasks') {
-      var paperTotal = round2(num(getVal('Paper Qty')) * num(getVal('Paper Unit Price')));
-      setVal('Paper Total', paperTotal.toFixed(2));
-      var costs = paperTotal;
+      var costs = paper + num(getVal('Name Price')) + num(getVal('BOfficer Price'));
       TASK_DISCIPLINES.forEach(function (d) { costs += num(getVal(d.priceKey)); });
       var gross = num(getVal('Advance')) + num(getVal('Final Payment'));
       var net = round2(gross - costs);
@@ -569,15 +627,6 @@
       }
       return;
     }
-
-    var a1 = round2(num(getVal('A1 Qty')) * num(getVal('A1 Unit Price')));
-    var a2 = round2(num(getVal('A2 Qty')) * num(getVal('A2 Unit Price')));
-    var a3 = round2(num(getVal('A3 Qty')) * num(getVal('A3 Unit Price')));
-    setVal('A1 Total', a1.toFixed(2));
-    setVal('A2 Total', a2.toFixed(2));
-    setVal('A3 Total', a3.toFixed(2));
-    var paper = round2(a1 + a2 + a3);
-    if ($('#cPaper')) $('#cPaper').textContent = fmtMoney(paper);
 
     if (tab === 'Approvals') {
       var payment = num(getVal('Payment'));
@@ -595,17 +644,23 @@
   function collect(tab) {
     var keys;
     if (tab === 'Tasks') {
-      keys = ['Name', 'Project', 'Project Owner', 'Date', 'BOfficer',
+      keys = ['Name', 'Name Price', 'Project', 'Project Owner', 'Date', 'BOfficer', 'BOfficer Price',
         'Sanitary Name', 'Sanitary Price', 'Electrical Name', 'Electrical Price',
-        'Architect Name', 'Architect Price', 'Structural Name', 'Structural Price',
-        'BOQ Name', 'BOQ Price', 'Paper Qty', 'Paper Unit Price', 'Advance', 'Final Payment'];
+        'Architect Name', 'Architect Price',
+        'Structural 1 Name', 'Structural 1 Price', 'Structural 2 Name', 'Structural 2 Price',
+        'BOQ Name', 'BOQ Price',
+        'A1 Qty', 'A1 Unit Price', 'A2 Qty', 'A2 Unit Price',
+        'A3 Qty', 'A3 Unit Price', 'A4 Qty', 'A4 Unit Price',
+        'Advance', 'Final Payment'];
     } else if (tab === 'Approvals') {
       keys = ['Name', 'Price', 'Project', 'Project Owner', 'Date',
-        'A1 Qty', 'A1 Unit Price', 'A2 Qty', 'A2 Unit Price', 'A3 Qty', 'A3 Unit Price',
+        'A1 Qty', 'A1 Unit Price', 'A2 Qty', 'A2 Unit Price',
+        'A3 Qty', 'A3 Unit Price', 'A4 Qty', 'A4 Unit Price',
         'Titer', 'Titer Price', 'Payment', 'Remark'];
     } else {
       keys = ['Name', 'Project', 'Date',
-        'A1 Qty', 'A1 Unit Price', 'A2 Qty', 'A2 Unit Price', 'A3 Qty', 'A3 Unit Price', 'Remark'];
+        'A1 Qty', 'A1 Unit Price', 'A2 Qty', 'A2 Unit Price',
+        'A3 Qty', 'A3 Unit Price', 'A4 Qty', 'A4 Unit Price', 'Remark'];
     }
     var vals = {};
     keys.forEach(function (k) { vals[k] = getVal(k); });
@@ -620,6 +675,7 @@
       A1: vals['A1 Unit Price'],
       A2: vals['A2 Unit Price'],
       A3: vals['A3 Unit Price'],
+      A4: vals['A4 Unit Price'],
       Paper: vals['Paper Unit Price']
     });
     var btn = $('#saveBtn');
@@ -659,6 +715,7 @@
       ['A1 Qty', 'A1', true],
       ['A2 Qty', 'A2', true],
       ['A3 Qty', 'A3', true],
+      ['A4 Qty', 'A4', true],
       ['Total Price', 'Total Price', true]
     ]);
   }
@@ -822,8 +879,9 @@
 
       tasks.forEach(function (r) {
         var gross = num(r.Advance) + num(r['Final Payment']);
-        var cost = num(r['Sanitary Price']) + num(r['Electrical Price']) + num(r['Architect Price']) +
-          num(r['Structural Price']) + num(r['BOQ Price']) + num(r['Paper Total']);
+        var cost = num(r['Name Price']) + num(r['Sanitary Price']) + num(r['Electrical Price']) + num(r['Architect Price']) +
+          num(r['Structural 1 Price']) + num(r['Structural 2 Price']) + num(r['Structural Price']) +
+          num(r['BOQ Price']) + num(r['BOfficer Price']) + num(r['Paper Total']);
         var net = r['Net Value'] !== '' && r['Net Value'] !== undefined ? num(r['Net Value']) : round2(gross - cost);
         totGross += gross; totCost += cost; totNet += net;
         addProj(r.Project, gross, cost, net, 0);
@@ -858,6 +916,27 @@
           '</td><td><span class="status ' + esc(l.status) + '">' + esc(l.status) + '</span></td></tr>';
       }).join('');
 
+      // Paper purchase history (A1-A4) from Paper Log
+      var paperSizes = ['A1','A2','A3','A4'];
+      var paperTotals = {A1:{qty:0,cost:0},A2:{qty:0,cost:0},A3:{qty:0,cost:0},A4:{qty:0,cost:0}};
+      var paperHistoryRows = papers.map(function (r) {
+        var cells = paperSizes.map(function (sz) {
+          var q = num(r[sz + ' Qty']);
+          var up = num(r[sz + ' Unit Price']);
+          var t = (r[sz + ' Total'] !== '' && r[sz + ' Total'] !== undefined) ? num(r[sz + ' Total']) : round2(q * up);
+          paperTotals[sz].qty += q;
+          paperTotals[sz].cost += t;
+          return '<td class="num">' + (q ? q : '-') + '</td><td class="num">' + (q ? fmtMoney(up) : '-') + '</td><td class="num">' + (q ? fmtMoney(t) : '-') + '</td>';
+        }).join('');
+        return '<tr><td>' + esc(r.Date) + '</td><td>' + esc(r.Name) + '</td><td>' + esc(r.Project) + '</td>' + cells +
+          '<td class="num"><strong>' + fmtMoney(r['Total Price']) + '</strong></td></tr>';
+      }).join('');
+      var paperTotalsRow = '<tr style="font-weight:700;background:var(--surface)"><td colspan="3">Totals</td>' +
+        paperSizes.map(function (sz) {
+          return '<td class="num">' + (paperTotals[sz].qty || '-') + '</td><td class="num">-</td><td class="num">' + fmtMoney(paperTotals[sz].cost) + '</td>';
+        }).join('') +
+        '<td class="num">' + fmtMoney(totPaperLog) + '</td></tr>';
+
       setContent(
         '<div class="card"><h2>Financial Summary</h2>' +
         '<div class="muted" style="margin-bottom:10px">Excludes Void and Rejected records.</div>' +
@@ -868,6 +947,17 @@
           '<div class="kpi"><div class="k-label">Paper Log Total</div><div class="k-val">' + fmtMoney(totPaperLog) + '</div></div>' +
         '</div>' +
         (projRows ? '<h3>By Project</h3><div class="scroll"><table><tr><th>Project</th><th class="num">Gross</th><th class="num">Deductions</th><th class="num">Net</th><th class="num">Paper Log</th></tr>' + projRows + '</table></div>' : '') +
+        '</div>' +
+        '<div class="card"><h2>Paper Purchase History (A1–A4)</h2>' +
+        '<div class="muted" style="margin-bottom:8px">From Paper Log. Shows quantity, unit price, and calculated cost per size.</div>' +
+        (paperHistoryRows
+          ? '<div class="scroll"><table><tr><th>Date</th><th>Name</th><th>Project</th>' +
+            '<th class="num">A1 Qty</th><th class="num">A1 UP</th><th class="num">A1 Total</th>' +
+            '<th class="num">A2 Qty</th><th class="num">A2 UP</th><th class="num">A2 Total</th>' +
+            '<th class="num">A3 Qty</th><th class="num">A3 UP</th><th class="num">A3 Total</th>' +
+            '<th class="num">A4 Qty</th><th class="num">A4 UP</th><th class="num">A4 Total</th>' +
+            '<th class="num">Total</th></tr>' + paperHistoryRows + paperTotalsRow + '</table></div>'
+          : '<div class="muted">No paper purchases recorded.</div>') +
         '</div>' +
         '<div class="card"><h2>Payment Ledger</h2>' +
         (ledgerRows ? '<div class="scroll"><table><tr><th>ID</th><th>Register</th><th>Date</th><th>Name</th><th>Project</th><th class="num">Gross</th><th class="num">Deductions</th><th class="num">Net</th><th>Status</th></tr>' + ledgerRows + '</table></div>' : '<div class="muted">No payment entries.</div>') +
@@ -889,7 +979,8 @@
           inputHtml('set_A1', 'A1 Unit Price', 'number', up.A1 || 0) +
           inputHtml('set_A2', 'A2 Unit Price', 'number', up.A2 || 0) +
           inputHtml('set_A3', 'A3 Unit Price', 'number', up.A3 || 0) +
-          inputHtml('set_Paper', 'Task Paper Unit Price', 'number', up.Paper || 0) +
+          inputHtml('set_A4', 'A4 Unit Price', 'number', up.A4 || 0) +
+          inputHtml('set_Paper', 'Task Paper Unit Price (legacy)', 'number', up.Paper || 0) +
         '</div>' +
         '<div class="row-actions"><button type="submit" id="saveSetBtn" class="primary">Save Default Prices</button></div>' +
         '</form></div>';
@@ -915,6 +1006,7 @@
           A1: getVal('set_A1'),
           A2: getVal('set_A2'),
           A3: getVal('set_A3'),
+          A4: getVal('set_A4'),
           Paper: getVal('set_Paper')
         };
         call('apiSaveSettings', initData, payload).then(function (res) {
