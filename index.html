@@ -903,7 +903,9 @@
             '<div class="pair-row">' +
             '<div class="pait-title grid-2">' +
             inputHtml('Name', 'Name', 'text', vName, { required: true }) +
-            inputHtml('Price', 'Price', 'number', vals.Price || '', { placeholder: '0.00' }) +'</div'+
+            inputHtml('Price', 'Price', 'number', vals.Price || '', { placeholder: '0.00' }) +
+            '</div'+
+            '<div class="grid-3">' +
             inputHtml('Project', 'Project', 'text', vals.Project || '', { required: true, list: 'projects' }) +
             inputHtml('Project Owner', 'Project Owner', 'text', vals['Project Owner'] || '', { list: 'owners' }) +
             '</div>' +
