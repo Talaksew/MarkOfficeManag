@@ -900,7 +900,8 @@
         } else if (tab === 'Approvals') {
           bodyHtml =
             '<h3>General Information</h3>' +
-            '<div class="grid-2">' +
+            '<div class="pair-row">' +
+            '<div class="pait-title grid-2">' +
             inputHtml('Name', 'Name', 'text', vName, { required: true }) +
             inputHtml('Price', 'Price', 'number', vals.Price || '', { placeholder: '0.00' }) +
             inputHtml('Project', 'Project', 'text', vals.Project || '', { required: true, list: 'projects' }) +
